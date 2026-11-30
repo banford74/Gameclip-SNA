@@ -358,7 +358,7 @@ function card(r){
     <div class="meta"><span><b>${esc(r.game)}</b> · ${esc(r.fmt||'—')} · <code>${esc(r.id)}</code></span>
       <span class="badge ${done?'b-done':'b-pend'}">${done?'已标注':'待标注'}</span></div>
     ${media}
-    <div class="tags">${DATA.blind ? '' : `AI：P <b>${esc(r.p||'—')}</b> · R <b>${esc(r.r||'—')}</b> · 内容 <b>${esc(r.stance||'—')}</b> · conf ${esc(r.conf||'—')} · `}${esc(r.dur||'')}s · ${st}</div>
+    <div class="tags">${DATA.blind ? '' : `AI：P <b>${esc(r.p||'—')}</b> · R <b>${esc(r.r||'—')}</b> · 内容 <b>${esc(r.stance||'—')}</b> · conf ${esc(r.conf||'—')} · `}${esc(r.dur||'')}s · ${st}${r.notes?` · <span style="color:#d29922">${esc(r.notes)}</span>`:''}</div>
     <div class="f">
       <label>内容四分类（视频内容，必选）</label>
       <div class="stance" data-f="stance" data-id="${r.id}">
