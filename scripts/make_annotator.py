@@ -39,6 +39,7 @@ def load_rows():
                 "conf": r.get("pr_conf", ""), "stance": r.get("content_label", ""),
                 "vad": r.get("comment_vad", ""), "status": r.get("review_status", ""),
                 "notes": r.get("notes", ""), "dur": r.get("duration_sec", ""),
+                "flag": r.get("flag", ""),
             })
     return rows
 
@@ -151,6 +152,7 @@ video,img{width:100%;border-radius:6px;background:#000;display:block;max-height:
 textarea,input[type=text],input[type=number]{background:#0d1014;color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:4px 6px;font-size:12px;width:100%}
 .badge{font-size:10px;border-radius:4px;padding:1px 5px}
 .b-pend{background:#30363d;color:#8b949e}.b-done{background:#1f6f43;color:#d7ffe4}
+.b-flag{background:#5a1f1f;color:#ffb4b4;margin-left:6px}
 .row2{display:flex;gap:6px}.row2>*{flex:1}
 .imp{color:var(--acc);text-decoration:underline;cursor:pointer;font-size:12px}
 .legend{font-size:12px;color:var(--dim);background:#12151b;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0 4px;line-height:1.7}
@@ -193,6 +195,7 @@ a{color:var(--acc)}
   「强度」指视频本身的情绪强度（1-4），「置信」是你对这次四分类判断的把握（0-1）。
   评论情绪（Task B）<b>不在本页标注</b>——它是自动算的 VAD（1-9 连续分），只读展示在每张卡片底部，仅供对照。
   <div style="margin-top:4px">分工：4 人各负责约 550 条（按游戏×难度分层确定性分配，互不重叠）；每人用 <code>?a=2</code> 这样的链接进入自己的视图。</div>
+  <div style="margin-top:4px">卡片右上角的 <span class="badge b-flag">无关内容</span> / <span class="badge b-flag">视频不存在</span> / <span class="badge b-flag">重复视频</span> 是人工核对出的<b>数据质量问题</b>（爬取按关键词命中、内容其实是别的游戏或广告，或视频已删、或同源重复）。这类条目<b>照常标注</b>，但分析时只作泛化/OOD 素材，不进目标集。</div>
   <details style="margin-top:6px"><summary style="cursor:pointer;color:#58a6ff">四分类判定指引（mixed vs neutral，点开）</summary>
   <div style="margin-top:6px">
   <b>① 先问「这条片子的设计意图想让观众产生什么情绪」</b>，不是画面里发生了什么。列出情绪拍点：正向＝高光/夸奖/治愈/燃/期待；负向＝失败/吐槽/压抑/恐怖/遗憾/尴尬。<br>
@@ -354,8 +357,12 @@ function card(r){
               : '<div class="novideo">无预览</div>';
   const done = !!get(r.id);
   const st = r.status === 'deprioritized' ? '降级' : (r.status === 'pending_analysis' ? '待分析' : '待复核');
+  const FLAG = { unrelated: '无关内容', missing: '视频不存在', duplicate: '重复视频' };
+  const flagBadge = r.flag
+    ? `<span class="badge b-flag" title="${esc(r.flag)}">${esc(FLAG[r.flag] || r.flag)}</span>`
+    : '';
   return `<div class="card ${done?'done':''}" data-cid="${r.id}">
-    <div class="meta"><span><b>${esc(r.game)}</b> · ${esc(r.fmt||'—')} · <code>${esc(r.id)}</code></span>
+    <div class="meta"><span><b>${esc(r.game)}</b> · ${esc(r.fmt||'—')} · <code>${esc(r.id)}</code>${flagBadge}</span>
       <span class="badge ${done?'b-done':'b-pend'}">${done?'已标注':'待标注'}</span></div>
     ${media}
     <div class="tags">${DATA.blind ? '' : `AI：P <b>${esc(r.p||'—')}</b> · R <b>${esc(r.r||'—')}</b> · 内容 <b>${esc(r.stance||'—')}</b> · conf ${esc(r.conf||'—')} · `}${esc(r.dur||'')}s · ${st}${r.notes?` · <span style="color:#d29922">${esc(r.notes)}</span>`:''}</div>
@@ -372,7 +379,7 @@ function card(r){
       <div class="chips">${chips('p', r.id, pSel)}</div>
       <label>R 码（分号分隔，可留空）</label>
       <input type="text" data-f="r_codes" data-id="${r.id}" value="${esc(rSel.join(';'))}" placeholder="如 R101;R452">
-      <label>证据（帧/秒数，必填）</label>
+      <label>证据（帧/秒数，可选，也可写在备注）</label>
       <textarea rows="1" data-f="evidence" data-id="${r.id}" placeholder="f_04 12s 第一滴血…">${esc(lab.evidence||'')}</textarea>
       <label>备注（可选）</label>
       <input type="text" data-f="notes" data-id="${r.id}" value="${esc(lab.notes||'')}" placeholder="存疑点 / 修正原因">
