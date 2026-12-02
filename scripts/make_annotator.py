@@ -195,8 +195,8 @@ a{color:var(--acc)}
   「强度」指视频本身的情绪强度（1-4），「置信」是你对这次四分类判断的把握（0-1）。
   评论情绪（Task B）<b>不在本页标注</b>——它是自动算的 VAD（1-9 连续分），只读展示在每张卡片底部，仅供对照。
   <div style="margin-top:4px">分工：4 人各负责约 550 条（按游戏×难度分层确定性分配，互不重叠）；每人用 <code>?a=2</code> 这样的链接进入自己的视图。</div>
-  <div style="margin-top:4px">卡片右上角的 <span class="badge b-flag">无关内容</span> / <span class="badge b-flag">视频不存在</span> / <span class="badge b-flag">重复视频</span> 是人工核对出的<b>数据质量问题</b>（爬取按关键词命中、内容其实是别的游戏或广告，或视频已删、或同源重复）。这类条目<b>照常标注</b>，但分析时只作泛化/OOD 素材，不进目标集。</div>
-  <div style="margin-top:4px"><b>「无关内容」的判定口径</b>：只有「内容其实是别的游戏 / 与本游戏完全无关」才算无关。本游戏的<b>广告、恶搞整活、周边、内部产品评测</b>都算相关内容，照常标注（该判 neutral 就判 neutral）。</div>
+  <div style="margin-top:4px">卡片右上角的 <span class="badge b-flag">无关内容</span> / <span class="badge b-flag">官方内容</span> / <span class="badge b-flag">无视频</span> / <span class="badge b-flag">视频不存在</span> / <span class="badge b-flag">重复视频</span> 是人工核对出的<b>数据质量/来源标记</b>。这类条目<b>照常标注</b>，但分析时按标记分栏（无关内容只作泛化/OOD 素材；官方内容单独一组，不混进二创样本）。</div>
+  <div style="margin-top:4px"><b>「无关内容」的判定口径</b>：只有「内容其实是别的游戏 / 与本游戏完全无关」才算无关。<b>设备/外设评测</b>（测手机、手柄、掌机、显示器等）也算无关。本游戏的<b>广告、恶搞整活、周边、游戏内内容评测、官方发布</b>都算相关内容（官方发布另打「官方内容」标记），照常标注（该判 neutral 就判 neutral）。</div>
   <details style="margin-top:6px"><summary style="cursor:pointer;color:#58a6ff">四分类判定指引（mixed vs neutral，点开）</summary>
   <div style="margin-top:6px">
   <b>① 先问「这条片子的设计意图想让观众产生什么情绪」</b>，不是画面里发生了什么。列出情绪拍点：正向＝高光/夸奖/治愈/燃/期待；负向＝失败/吐槽/压抑/恐怖/遗憾/尴尬。<br>
@@ -358,7 +358,7 @@ function card(r){
               : '<div class="novideo">无预览</div>';
   const done = !!get(r.id);
   const st = r.status === 'deprioritized' ? '降级' : (r.status === 'pending_analysis' ? '待分析' : '待复核');
-  const FLAG = { unrelated: '无关内容', missing: '视频不存在', duplicate: '重复视频' };
+  const FLAG = { unrelated: '无关内容', official: '官方内容', novideo: '无视频', missing: '视频不存在', duplicate: '重复视频' };
   const flagBadge = r.flag
     ? `<span class="badge b-flag" title="${esc(r.flag)}">${esc(FLAG[r.flag] || r.flag)}</span>`
     : '';
