@@ -45,6 +45,8 @@ select,input[type=number]{background:#0d1117;color:var(--text);border:1px solid 
 .chead b{font-size:14.5px}
 .idx{color:var(--dim);font-size:12px}
 .srcTag{font-size:11px;color:#9db4cf;border:1px solid #2b3a4d;border-radius:8px;padding:0 6px}
+.srcLink{font-size:11px;color:#8ab4f8;text-decoration:none;border:1px solid #2b3a4d;border-radius:8px;padding:0 6px;white-space:nowrap}
+.srcLink:hover{background:#1b2735;color:#cfe3ff}
 .sbadge{margin-left:auto;font-size:11.5px;padding:2px 9px;border-radius:10px;border:1px solid;white-space:nowrap}
 .sbadge.ok{color:#7ee787;border-color:#2b5c34;background:#12261a}
 .sbadge.pend{color:#d29922;border-color:#4d3a10;background:#241d0c}
@@ -268,7 +270,8 @@ function card(r, idx){
   var hint = r.previewMissing ? '<span class="warn">preview_missing=1 · 媒体未就绪</span>'
            : (!r.hasPreview ? '<span class="warn">无 preview · 关键帧模式</span>' : '');
   var srcTag = (r.pool ? '<span class="srcTag">' + esc(r.pool) + '</span>' : '') +
-               (isReuse ? '<span class="srcTag reuseTag">已复用你此前的标注</span>' : '');
+               (isReuse ? '<span class="srcTag reuseTag">已复用你此前的标注</span>' : '') +
+               (r.src ? '<a class="srcLink" href="' + esc(r.src) + '" target="_blank" rel="noopener">平台原片</a>' : '');
   var inten = [1,2,3,4,5].map(function(v){
     var on = String(rec.intensity) === String(v);
     return '<label class="segBtn intBtn' + (on ? ' sel' : '') + '"><input type="radio" name="in_' + r.id + '" value="' + v + '"' + (on ? ' checked' : '') + '><span>' + v + '</span></label>';
