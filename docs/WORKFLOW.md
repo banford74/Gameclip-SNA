@@ -434,7 +434,7 @@ B 臂（Qwen3-VL-4B + QLoRA，`--adapter --load-4bit` 分块评测）：
 | 系统 | Acc | Macro-F1 | UAR | 强度 MAE | Trace MAE | 回合 acc | 评论 JS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | B1 QLoRA | 0.5905（CI 0.526–0.651） | 0.4002 | 0.4101 | 0.6267 | 0.201（人-人 0.203） | 0.685 | 0.0531 |
-| B0 无 adapter | 跑测中 | — | — | — | — | — | — |
+| B0 无 adapter | 0.3147 | 0.2121 | 0.2063 | 1.8065 | 0.302 | 0.632 | 0.1893 |
 
 - Task B（评论 valence，`train/task_b_baselines.py`）：B1 JS 0.0531 / 优势类 acc 0.570，输给
   Audience-Prior Null（JS 0.0432）——负结果如实报告；
