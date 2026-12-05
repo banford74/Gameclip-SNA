@@ -6,7 +6,8 @@
 
 相关文档：
 - 标注规范：[ANNOTATION-MANUAL.md](ANNOTATION-MANUAL.md)
-- P/R 码体系：[PR-LABEL-SYSTEM.md](PR-LABEL-SYSTEM.md)、[CODEBOOK-EVOLUTION.md](CODEBOOK-EVOLUTION.md)
+- 码表 v2（AT 两层码，二轮起启用）：[codebook_v2_proposal.md](../configs/codebook_v2_proposal.md)、[codebook_v2.json](../configs/codebook_v2.json)；
+  一轮 P/R 存档：[PR-LABEL-SYSTEM.md](PR-LABEL-SYSTEM.md)、[CODEBOOK-EVOLUTION.md](CODEBOOK-EVOLUTION.md)
 - 抖音下载细节：[DOUYIN-DOWNLOAD-PLAYBOOK.md](DOUYIN-DOWNLOAD-PLAYBOOK.md)
 - 在线标注入口：<https://banford74.github.io/Gameclip-SNA/>
 
@@ -201,10 +202,10 @@ python Gameclip-SNA/scripts/make_annotator.py --blind --shared \
   并复制一份为 `portfolio/eval/_sheet_latest.csv`（下游脚本默认读 `_sheet_latest.csv`）。
 - 一致性分析：`python portfolio/eval/agreement.py`（默认取 `_sheet_*.csv` 字典序最后一个；
   也可显式传路径）。输出：去重后有效标注数、覆盖条目数、各标注员按游戏分布、盲标回收情况、
-  两两 Cohen κ / Fleiss κ、P 码 Jaccard、强度绝对差、配对混淆矩阵。
+  两两 Cohen κ / Fleiss κ、码 Jaccard（一轮 P 码 / 二轮 A 码）、强度绝对差、配对混淆矩阵。
 
-产物：`portfolio/eval/_sheet_latest.csv`（当前 1490 行，覆盖 1429 个 clip，标注员 1/2/3/4 分别
-539/431/374/145 条）、`portfolio/eval/agreement_report.md`。
+产物：`portfolio/eval/_sheet_latest.csv`（截至 2026-12-04 共 2304 行、覆盖 2163 clip，标注员 1/2/3/4 分别
+539/548/663/554 条）、`portfolio/eval/agreement_report.md`；二轮重叠标注（AT 码表）回收于 `portfolio/eval/_r2_live.csv`。
 校验：`_sheet_latest.csv` 行数持续增长；`agreement.py` 在盲标回收 ≥2 人时能报出 κ（盲标未回收完全时
 头部会明确提示「样本不足」）；历史快照 `agreement_report.md` 只作参考，不作为最新结论。
 
@@ -226,8 +227,9 @@ python portfolio/eval/make_gold.py \
 - `preds.csv`（AI 预标）：来自 `clips.csv` 的 `content_label / pr_p / pr_r / pr_conf`
 
 产物：`portfolio/eval/gold.csv`、`portfolio/eval/preds.csv`。
-校验：两文件行数一致（当前各 157 行）；`gold.csv` 中所有 `stance` 都属于
-`positive/negative/neutral/mixed`，P/R 码均匹配 `^[PR]\d{3}$`。
+校验：两文件行数一致；`gold.csv` 中所有 `stance` 都属于
+`positive/negative/neutral/mixed`，一轮 P/R 码匹配 `^[PR]\d{3}$`；二轮 CSV（`_r2_live.csv`）列名沿用
+`p_codes/r_codes` 但内容为 A 码（`^A\d{3}$`）/ T 码（`^T\d{2}$`），另含 `mixed_type / trace_points / irony_guess` 列。
 
 ### C2. 帧抽取
 
@@ -259,7 +261,7 @@ python train/build_dataset.py --test-ratio 0.18 --seed 20261202 --n-frames 8
 1. 读 `portfolio/eval/_sheet_latest.csv`，**不存在直接报错退出**（提示先导出标注）；
 2. 剔 test/probe/e2e 行；同一条目按 `annotated_at` 取最新，旧值用于补空；
 3. `stance` 必填且合法（4 类之一），否则丢；
-4. P/R 码正则校验 `^[PR]\d{3}$`；
+4. 码值正则校验：一轮 P/R `^[PR]\d{3}$`，二轮 A `^A\d{3}$` / T `^T\d{2}$`；
 5. `flag` 命中 `unrelated / missing / novideo / duplicate / official` → 进 `oos.jsonl`（out-of-scope，不参与训练/测试）；
 6. 没有帧的条目丢弃；
 7. 帧级 MD5 去重（每帧前 65536 字节 MD5，按 `game + hash`），避免同款视频不同发布者泄漏到 train/test；
@@ -385,7 +387,7 @@ D:\envs\vlm\Scripts\python.exe train/eval_local.py ^
 - `--limit 20` 做快速验证；`--max-new-tokens 256`、`--max-frames 8`、`--image-max-pixels` 控制成本。
 - 指标：`json_valid_rate`（JSON 合法率）、`schema_complete_rate`（字段完整率）、
   `stance_accuracy` / `stance_macro_f1`（附每类 P/R/F1 与混淆矩阵）、
-  P/R 码 micro precision/recall/F1。
+  强度 MAE / Spearman、trace MAE 与回合准确率、评论分布 JS（终版数字见 E3）。
 
 产物：`train/report/eval_v1/metrics.json` + `predictions.csv`（逐条预测 vs gold）。
 校验：`metrics.json` 的 6 个顶层指标齐全；`json_valid_rate` 与 `schema_complete_rate` 是硬门槛，
@@ -405,8 +407,8 @@ python portfolio/eval/analyze.py ^
 - 分层口径复用 `portfolio/eval/tiers.py`（`tier_of(row)` 返回 `target / long_tail / out_of_scope`），
   所有指标都要分「目标集 / 长尾」两栏报，不要只报总数；
 - `analyze.py` 输出：stance 混淆、按游戏准确率、置信度校准分桶、Top 错误案例（`--max-errors` 控制条数）、
-  P/R 码集合 micro-F1；
-- 人工信度（κ、P 码 Jaccard）用 `portfolio/eval/agreement.py`，见 B3；历史快照见 `agreement_report.md`。
+  P/R 码集合 micro-F1（一轮口径；二轮重叠集换 A/T 码）；
+- 人工信度（κ、码 Jaccard：一轮 P 码 / 二轮 A 码）用 `portfolio/eval/agreement.py`，见 B3；历史快照见 `agreement_report.md`。
 
 产物：`portfolio/eval/analysis.md`、`portfolio/eval/agreement_report.md`。
 校验：两份报告都写清口径（日期、样本数、目标集/长尾分栏）与失败案例归因；数字必须能在
