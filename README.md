@@ -7,7 +7,27 @@
 
 从抖音抓取、清洗分层、在线标注、数据集构建、QLoRA 微调到评测与 GitHub Pages 发布的全链路步骤（阶段 → 命令 → 产物 → 校验）见 **[docs/WORKFLOW.md](docs/WORKFLOW.md)**。
 
-当前数据规模：**2201** 条（目标集 1319 / 长尾 729 / 范围外 153），**4 人**分工标注，已回收 **1490** 条标注（覆盖 1429 个 clip）；QLoRA 数据集切分 train 1129 / test 249 / oos 51。
+当前数据规模：**2201** 条（目标集 1319 / 长尾 729 / 范围外 153），**4 人**分工标注，一轮已回收 **2304** 条标注（覆盖 **2163** 个 clip，截至 12-04）；二轮 90 条 4 人重叠评测进行中（用于终版信度 κ）。数据集两套口径：全量 `train/dataset` = train 1679 / test 369 / oos 112（轨迹覆盖 96.7%）；**B 臂实际训练评测用目标集** `train/dataset_target` = **train 1049 / test 232 / oos 112**（轨迹 100% / 评论 99.7%）。
+
+## 当前结果（2026-12-05，test = 232 条目标集）
+
+| 系统 | Acc | Macro-F1 | UAR | 强度 MAE | 备注 |
+| --- | --- | --- | --- | --- | --- |
+| A0 zero-shot（deepseek-v4.1-flash） | 0.4914 | 0.4187 | 0.4427 | 1.1511 | LLM API 基线 |
+| A1（+格式与维度约束） | 0.5259 | 0.4118 | 0.4442 | 1.1467 | |
+| A2（+分层 few-shot） | 0.5474 | 0.4444 | 0.4721 | 0.7644 | 强度 MAE 大降 |
+| A3 规则版（迭代终点） | 0.6164 | 0.4924 | 0.4934 | 0.6444 | 同 split 选规则 = 样本内上界 |
+| A3-dev（规则 dev 冻结，无泄漏） | 0.5690 | 0.4537 | 0.4536 | 0.6471 | 诚实口径 |
+| B1 Qwen3-VL-4B + QLoRA | **0.5905** | 0.4002 | 0.4101 | 0.6267 | 95% CI 0.526–0.651 |
+| B0 无 adapter 基线 | 跑测中 | — | — | — | 数字待更新 |
+
+- **结构化输出轨迹**：B1 的时序轨迹 trace MAE **0.201 ≈ 人-人 0.203**——轨迹头预测达到标注者间一致水平；回合方向 acc 0.685。
+- **多模型 zero-shot**（A0 prompt）：gpt-6-luna n=232 Acc 0.4526；gemini-4-argon n=92 0.5326（配额中断）；glm / hy4 / kimi 因配额未跑。
+- **Task B（评论 valence）负结果**：B1 分布 JS 0.0531 / 优势类 acc 0.570，输给 Audience-Prior Null（JS 0.0432）。
+- **信度**（47 clip 中期）：Fleiss κ(stance) 0.4756；强度人-人 MAE 0.448 / Pearson 0.896；mixed_type κ −0.10（mixed 人际不可靠 → 正是轨迹表示的动机）。
+- **主要错误家族**：mixed→positive 81.8%（36/44）、neutral→positive、结构头小误差。
+
+论文初稿（含全部表格、置信区间与口径说明）：**[docs/REPORT-DRAFT.md](docs/REPORT-DRAFT.md)**。
 
 ## 标签体系
 
@@ -39,7 +59,7 @@ src/
 configs/balance_plan.json   多游戏/多形态配比 + OOD 留出（防过拟合）
 data/clips.csv              标注总表（预览/情感/人工回填）
 data/lexicons/              vad.json / emo.json / zh_seed.json
-docs/                       标签体系 / 情感设计 / 下载 playbook
+docs/                       标签体系 / 情感设计 / 下载 playbook / WORKFLOW / REPORT-DRAFT
 scripts/                    make_player.py（Pages 播放页）、dl_mobile.js
 ```
 
@@ -76,6 +96,7 @@ python -m src.ua_agent.cloud
 
 ## 与论文的对应
 
+- 论文初稿：**[docs/REPORT-DRAFT.md](docs/REPORT-DRAFT.md)**（A 臂 = LLM prompt 迭代，B 臂 = QLoRA 微调；§7 结果表与 README「当前结果」同源）；
 - 本仓库打标 ≈ §2.6 的 **B5（商业 MLLM prompt 基线）**本地实现；
 - `src/falsify.py` 内置 §2.7 预注册证伪（B6 vs B6′ parity+ECE、品类内置换、Audience-Prior Null）；
 - 多游戏/形态配比与 OOD 留出见 `configs/balance_plan.json`。

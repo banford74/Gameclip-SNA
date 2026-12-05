@@ -41,7 +41,7 @@ D:/ua_data/previews/*.mp4 ──► extract_frames.py ──► D:/ua_data/frame
                     _probe/gh_add_files.js ──► GitHub Pages (banford74.github.io/Gameclip-SNA)
 ```
 
-当前规模（2026-12-03）：
+当前规模（2026-12-05）：
 
 | 指标 | 数值 |
 | --- | --- |
@@ -50,8 +50,9 @@ D:/ua_data/previews/*.mp4 ──► extract_frames.py ──► D:/ua_data/frame
 | 长尾（赞 <1000，2026 年） | 729 |
 | 范围外（非 2026 / 无关 / 官方 / 重复 / 视频不存在） | 153 |
 | 参与标注人数 | 4（`?a=1..4` 分工） |
-| 已回收标注 | 1490 条（覆盖 1429 个 clip） |
-| 数据集切分 | train 1129 / test 249 / oos 51 |
+| 已回收标注（一轮，截至 12-04） | 2304 条（覆盖 2163 个 clip）；二轮 90 条 4 人重叠评测进行中 |
+| 数据集切分（全量 `train/dataset`） | train 1679 / test 369 / oos 112（traj 96.7% / comment 81.0%） |
+| 数据集切分（目标集 `train/dataset_target`，B 臂训练评测用） | train 1049 / test 232 / oos 112（traj 100% / comment 99.7%） |
 
 ---
 
@@ -265,14 +266,22 @@ python train/build_dataset.py --test-ratio 0.18 --seed 20261202 --n-frames 8
 8. 按 `(game, stance)` 分层切分，测试集比例 18%（层内样本过少时保证至少 1 条、层内 ≥4 才切）。
 
 产物：`train/dataset/train.jsonl`、`test.jsonl`、`oos.jsonl` + `stats.json`。
-当前值：**train 1129 / test 249 / oos 51**；train stance 分布 positive 542 / neutral 280 / mixed 197 /
-negative 110；平均 7.66 帧；丢弃原因：无关内容 33、视频不存在 6、重复视频 9、官方内容 3。
+当前值（全量 `train/dataset`）：**train 1679 / test 369 / oos 112**；train stance 分布 positive 833 /
+neutral 404 / mixed 292 / negative 150；平均 7.65 帧；traj 96.7% / comment 81.0%；丢弃原因：无关内容 81、
+视频不存在 13、重复视频 14、官方内容 4、没抽帧 1、重复帧 2。
+
+目标集子集（**B 臂实际训练评测口径**）：`train/dataset_target` = **train 1049 / test 232 / oos 112**
+（构建：`--tiers target --out train/dataset_target`，剔非目标档 767 条）；train stance 分布 positive 526 /
+neutral 235 / mixed 205 / negative 83；平均 7.61 帧；traj 100% / comment 99.7%。A/B 臂全部指标
+（README「当前结果」、docs/REPORT-DRAFT.md §7）都基于这套 test=232。
 
 校验：
 ```bash
-(Get-Content train\dataset\train.jsonl | Measure-Object -Line).Lines   # 1129
-(Get-Content train\dataset\test.jsonl  | Measure-Object -Line).Lines   # 249
-(Get-Content train\dataset\oos.jsonl   | Measure-Object -Line).Lines   # 51
+(Get-Content train\dataset\train.jsonl | Measure-Object -Line).Lines          # 1679
+(Get-Content train\dataset\test.jsonl  | Measure-Object -Line).Lines          # 369
+(Get-Content train\dataset\oos.jsonl   | Measure-Object -Line).Lines          # 112
+(Get-Content train\dataset_target\train.jsonl | Measure-Object -Line).Lines   # 1049
+(Get-Content train\dataset_target\test.jsonl  | Measure-Object -Line).Lines   # 232
 ```
 另外检查 `stats.json` 里 `n_train/n_test/n_oos` 与行数一致、`test_by_stance` 每类 ≥1。
 
@@ -362,12 +371,17 @@ D:\envs\vlm\Scripts\python.exe train/merge_lora.py ^
 
 ```bash
 D:\envs\vlm\Scripts\python.exe train/eval_local.py ^
-  --model D:/ua_data/models/Qwen3-VL-4B-lora-v1 ^
-  --data train/dataset/test.jsonl ^
-  --out train/report/eval_v1
+  --model D:/ua_data/models/Qwen3-VL-4B-Instruct ^
+  --adapter train/ckpt/lora_v1 --load-4bit ^
+  --data train/dataset_target/test.jsonl ^
+  --out train/report/eval_b1
 ```
 
-- 也可直接评测 adapter（不合并）：`--adapter train/ckpt/lora_v1 --model D:/ua_data/models/Qwen3-VL-4B-Instruct`；
+- 也可直接评测 adapter（不合并）：`--adapter train/ckpt/lora_v1 --model D:/ua_data/models/Qwen3-VL-4B-Instruct`。
+  **B1 终版用的就是这条 + `--load-4bit`**：merged bf16 权重（8.28GB）在 8GB 卡上会 WDDM 换页到 23min/条，
+  adapter + 4bit 约 22s/条；
+- 长测（232 条）分块跑防中断：`train/run_eval_chunked.ps1 -Model ... -Adapter ... -Load4bit -Chunk 40 -Out train/report/eval_b1`，
+  跑完用 `train/merge_eval.py` 合并各块 `*/predictions.csv` → 总 `metrics.json` + `predictions.csv`；
 - `--limit 20` 做快速验证；`--max-new-tokens 256`、`--max-frames 8`、`--image-max-pixels` 控制成本。
 - 指标：`json_valid_rate`（JSON 合法率）、`schema_complete_rate`（字段完整率）、
   `stance_accuracy` / `stance_macro_f1`（附每类 P/R/F1 与混淆矩阵）、
@@ -397,6 +411,37 @@ python portfolio/eval/analyze.py ^
 产物：`portfolio/eval/analysis.md`、`portfolio/eval/agreement_report.md`。
 校验：两份报告都写清口径（日期、样本数、目标集/长尾分栏）与失败案例归因；数字必须能在
 `metrics.json` / CSV 里复现，禁止手填。
+
+### E3. 最终结果（2026-12-05，test = 232 条目标集 `train/dataset_target/test.jsonl`）
+
+A 臂（deepseek-v4.1-flash，prompt 四轮迭代，`train/llm_eval.py`）：
+
+| 系统 | Acc | Macro-F1 | UAR | 强度 MAE |
+| --- | --- | --- | --- | --- |
+| A0 zero-shot | 0.4914 | 0.4187 | 0.4427 | 1.1511 |
+| A1 +格式与维度约束 | 0.5259 | 0.4118 | 0.4442 | 1.1467 |
+| A2 +分层 few-shot | 0.5474 | 0.4444 | 0.4721 | 0.7644 |
+| A3 规则版（样本内上界） | 0.6164 | 0.4924 | 0.4934 | 0.6444 |
+| A3-dev（规则 dev 冻结） | 0.5690 | 0.4537 | 0.4536 | 0.6471 |
+
+多模型 zero-shot（A0 prompt，`train/multi_model_zero.py`）：deepseek-v4.1-flash n=232 0.4914；
+gpt-6-luna n=232 0.4526；gemini-4-argon n=92 0.5326（配额中断）；glm / hy4 / kimi 因配额未跑。
+
+B 臂（Qwen3-VL-4B + QLoRA，`--adapter --load-4bit` 分块评测）：
+
+| 系统 | Acc | Macro-F1 | UAR | 强度 MAE | Trace MAE | 回合 acc | 评论 JS |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B1 QLoRA | 0.5905（CI 0.526–0.651） | 0.4002 | 0.4101 | 0.6267 | 0.201（人-人 0.203） | 0.685 | 0.0531 |
+| B0 无 adapter | 跑测中 | — | — | — | — | — | — |
+
+- Task B（评论 valence，`train/task_b_baselines.py`）：B1 JS 0.0531 / 优势类 acc 0.570，输给
+  Audience-Prior Null（JS 0.0432）——负结果如实报告；
+- 信度（47 clip 中期）：Fleiss κ(stance) 0.4756；强度人-人 MAE 0.448 / Pearson 0.896；
+  mixed_type κ −0.10（mixed 人际不可靠 → 轨迹表示的动机）；
+- 主要错误家族：mixed→positive 81.8%（36/44）、neutral→positive、结构头小误差。
+
+完整口径、置信区间与混淆矩阵见 **docs/REPORT-DRAFT.md §7**（论文初稿）；指标实现在
+`train/metrics.py`（含 `js_divergence`）。
 
 ---
 
@@ -452,6 +497,12 @@ node _probe/gh_add_files.js _push/20261203_workflow banford74/Gameclip-SNA "docs
 | `train/train_qlora.py` | QLoRA 训练 | D4 |
 | `train/merge_lora.py` | 合并 LoRA | D5 |
 | `train/eval_local.py` | 本地评测 | E1 |
+| `train/llm_eval.py` | A 臂 LLM（OpenCode 兼容端点）prompt 迭代评测 | E3 |
+| `train/multi_model_zero.py` | 多模型 zero-shot 对比（A0 prompt） | E3 |
+| `train/run_eval_chunked.ps1` | 本地评测分块跑（防中断） | E1 |
+| `train/merge_eval.py` | 合并分块 predictions → 总 metrics | E1 |
+| `train/task_b_baselines.py` | Task B 两基线（Null / Stance-cond） | E3 |
+| `train/metrics.py` | 指标库（acc/macro-F1/UAR/MAE/JS 等） | E1/E3 |
 | `portfolio/eval/analyze.py` | 分层/误差/校准分析 | E2 |
 | `portfolio/eval/tiers.py` | 目标集/长尾/范围外口径（import 用） | A3/E2 |
 | `_probe/gh_add_files.js` | 推文件到 GitHub | F1 |
@@ -467,6 +518,7 @@ node _probe/gh_add_files.js _push/20261203_workflow banford74/Gameclip-SNA "docs
 | `ImportError: torchvision` | Qwen3VLVideoProcessor 依赖 | 装匹配版本 torchvision |
 | 抽帧全黑/重复 | 预览视频被截短 | ffprobe 读真实时长，按真实时长算 fps |
 | 训练 OOM（8GB） | 帧数/序列过长 | 减 `--max-frames`、降 `--max-len`、保 `--image-max-pixels` |
+| merged bf16 推理 23min/条 | 8.28GB 权重在 8GB 卡 WDDM 换页 | 评测改用 `--adapter` + `--load-4bit`（约 22s/条） |
 | Pages 上仍是旧页面 | CDN 缓存 | 硬刷新 / 加 `?v=` |
 | 数据集构建报「找不到标注导出」 | 缺 `_sheet_latest.csv` | 先从 Google Sheet 导出 CSV |
 
@@ -476,7 +528,7 @@ node _probe/gh_add_files.js _push/20261203_workflow banford74/Gameclip-SNA "docs
 - [ ] `flags.tsv` 与 `clips.csv` 的 flag 列一致
 - [ ] `docs/index.html`、`docs/blind.html` 已重新生成并推送
 - [ ] `_sheet_latest.csv` 已导出且 `make_gold.py` 无剔除告警
-- [ ] `train/dataset/stats.json` 与三个 jsonl 行数一致（1129/249/51）
+- [ ] `train/dataset/stats.json` 与三个 jsonl 行数一致（全量 1679/369/112；目标集 `dataset_target` 1049/232/112）
 - [ ] `smoke_test.py` 显存峰值可复现（2.91GB 加载 / 7.93GB 训练）
 - [ ] `metrics.json` + `analysis.md` 已生成，数字可溯源到 CSV
 - [ ] 推送后用 raw.githubusercontent.com 验证线上内容，再硬刷新 Pages
