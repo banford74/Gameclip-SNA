@@ -1,0 +1,496 @@
+{
+  "version": "v2.0-draft",
+  "updated": "2026-12-03",
+  "note": "人审真源是 configs/codebook_v2_proposal.md；本文件由 _probe/build_codebook_v2.py 生成，勿手改。",
+  "selection": {
+    "anchors": "每条视频 1-3 个，第一个为主形态",
+    "triggers": "每条视频 1 个主因 + 至多 2 个次因；T99 表示无情绪主张"
+  },
+  "groups": [
+    {
+      "group": "A1",
+      "zh": "剧情 / 叙事类",
+      "en": "Narrative",
+      "codes": [
+        {
+          "id": "A101",
+          "zh": "剧情演绎",
+          "en": "Scripted narrative",
+          "rule": "有角色扮演、台词、剧情推进，观众看的是故事",
+          "counter_example": "无演绎的实拍过程",
+          "kind": "anchor"
+        },
+        {
+          "id": "A102",
+          "zh": "剧情解析/讨论",
+          "en": "Lore analysis",
+          "rule": "讲设定、人物关系、剧情含义，以信息/观点输出为主",
+          "counter_example": "只复述剧情不解释",
+          "kind": "anchor"
+        },
+        {
+          "id": "A103",
+          "zh": "世界观/背景科普",
+          "en": "Worldbuilding",
+          "rule": "讲游戏世界观、地图、势力、历史设定",
+          "counter_example": "讲角色操作",
+          "kind": "anchor"
+        },
+        {
+          "id": "A104",
+          "zh": "角色向内容",
+          "en": "Character-centric",
+          "rule": "以某个角色为核心（角色故事、角色攻略、角色魅力剪辑）",
+          "counter_example": "多角色群像且无主角",
+          "kind": "anchor"
+        },
+        {
+          "id": "A105",
+          "zh": "剧情合集/连续剧",
+          "en": "Series & compilation",
+          "rule": "多集连载或长剧情合集，需要连续观看",
+          "counter_example": "单条完整短剧",
+          "kind": "anchor"
+        },
+        {
+          "id": "A106",
+          "zh": "感情线/CP 向",
+          "en": "Relationship & ship",
+          "rule": "以角色关系、情感线、CP 互动为核心",
+          "counter_example": "单纯角色展示",
+          "kind": "anchor"
+        }
+      ]
+    },
+    {
+      "group": "A2",
+      "zh": "玩法 / 技术类",
+      "en": "Gameplay & Skill",
+      "codes": [
+        {
+          "id": "A201",
+          "zh": "攻略教学",
+          "en": "Guide & tutorial",
+          "rule": "有步骤、技巧、配装、路线讲解，目的是教会观众",
+          "counter_example": "边玩边聊无教学结构",
+          "kind": "anchor"
+        },
+        {
+          "id": "A202",
+          "zh": "实战对抗/高光",
+          "en": "Competitive highlight",
+          "rule": "竞技对局、翻盘、极限操作，主体是游戏内对抗",
+          "counter_example": "有操作但主体是整活",
+          "kind": "anchor"
+        },
+        {
+          "id": "A203",
+          "zh": "挑战/极限挑战",
+          "en": "Challenge run",
+          "rule": "速通、无伤、限制条件挑战等以难度为目标",
+          "counter_example": "普通对局",
+          "kind": "anchor"
+        },
+        {
+          "id": "A204",
+          "zh": "复盘/数据分析",
+          "en": "Analysis & review",
+          "rule": "对局复盘、数据面板、机制分析",
+          "counter_example": "纯教学步骤",
+          "kind": "anchor"
+        },
+        {
+          "id": "A205",
+          "zh": "玩法介绍/新玩法",
+          "en": "Feature demo",
+          "rule": "介绍版本新玩法、新模式、新机制",
+          "counter_example": "官方 PV（A504）",
+          "kind": "anchor"
+        },
+        {
+          "id": "A206",
+          "zh": "赛事技战术",
+          "en": "Esports tactics",
+          "rule": "职业比赛技战术拆解、BP 分析",
+          "counter_example": "赛事集锦（A505）",
+          "kind": "anchor"
+        }
+      ]
+    },
+    {
+      "group": "A3",
+      "zh": "娱乐 / 二创类",
+      "en": "Entertainment",
+      "codes": [
+        {
+          "id": "A301",
+          "zh": "搞笑/整活",
+          "en": "Comedy & stunts",
+          "rule": "笑点、整活、恶搞驱动的娱乐内容",
+          "counter_example": "笑点只是附属",
+          "kind": "anchor"
+        },
+        {
+          "id": "A302",
+          "zh": "梗/玩梗二创",
+          "en": "Meme & remix",
+          "rule": "以网络梗、名场面玩梗为核心",
+          "counter_example": "原创剧情演绎",
+          "kind": "anchor"
+        },
+        {
+          "id": "A303",
+          "zh": "混剪/卡点",
+          "en": "Montage & edit",
+          "rule": "剪辑节奏、BGM、卡点、转场本身就是卖点",
+          "counter_example": "简单片段拼接",
+          "kind": "anchor"
+        },
+        {
+          "id": "A304",
+          "zh": "变装/变身",
+          "en": "Transformation",
+          "rule": "变装、角色转换、形象反差剪辑",
+          "counter_example": "皮肤展示（A502）",
+          "kind": "anchor"
+        },
+        {
+          "id": "A305",
+          "zh": "鬼畜/音效向",
+          "en": "Sound & mashup",
+          "rule": "鬼畜、音效、配音恶搞为主",
+          "counter_example": "正常搞笑剧情",
+          "kind": "anchor"
+        },
+        {
+          "id": "A306",
+          "zh": "同人/二次创作",
+          "en": "Fan work",
+          "rule": "同人动画、手书、cos、绘画等二次创作",
+          "counter_example": "游戏内录屏",
+          "kind": "anchor"
+        },
+        {
+          "id": "A307",
+          "zh": "抽象/行为艺术",
+          "en": "Absurdist",
+          "rule": "荒诞、抽象、无厘头行为本身构成内容",
+          "counter_example": "有明确笑点的整活",
+          "kind": "anchor"
+        },
+        {
+          "id": "A308",
+          "zh": "音乐/舞蹈演绎",
+          "en": "Music & dance",
+          "rule": "以 BGM、舞蹈、卡点表演本身为核心（原 P116）",
+          "counter_example": "有舞蹈但主体是搞笑整活",
+          "kind": "anchor"
+        }
+      ]
+    },
+    {
+      "group": "A4",
+      "zh": "记录 / 生活类",
+      "en": "Vlog & Personal",
+      "codes": [
+        {
+          "id": "A401",
+          "zh": "日常开黑记录",
+          "en": "Co-op vlog",
+          "rule": "生活化记录、开黑日常、无强情节",
+          "counter_example": "有明显剧本的演绎",
+          "kind": "anchor"
+        },
+        {
+          "id": "A402",
+          "zh": "单机实况/流程",
+          "en": "Let's play",
+          "rule": "单机流程、直播切片式实况",
+          "counter_example": "攻略教学",
+          "kind": "anchor"
+        },
+        {
+          "id": "A403",
+          "zh": "玩家故事/树洞",
+          "en": "Player story",
+          "rule": "玩家经历、情感故事、树洞倾诉",
+          "counter_example": "角色剧情（A101）",
+          "kind": "anchor"
+        },
+        {
+          "id": "A404",
+          "zh": "情感叙事/抒情",
+          "en": "Emotional storytelling",
+          "rule": "以情绪、羁绊、离别为主线",
+          "counter_example": "纯操作高光",
+          "kind": "anchor"
+        },
+        {
+          "id": "A405",
+          "zh": "旅行/风景/氛围",
+          "en": "Ambient & scenery",
+          "rule": "游戏内看风景、挂机、氛围向",
+          "counter_example": "有明确叙事",
+          "kind": "anchor"
+        },
+        {
+          "id": "A406",
+          "zh": "挑战/整活 vlog",
+          "en": "Challenge vlog",
+          "rule": "真人挑战、线下整活记录",
+          "counter_example": "游戏内挑战（A203）",
+          "kind": "anchor"
+        },
+        {
+          "id": "A407",
+          "zh": "教程/经验分享",
+          "en": "Experience sharing",
+          "rule": "学习、生活、游戏经验分享（非游戏攻略）",
+          "counter_example": "纯游戏攻略（A201）",
+          "kind": "anchor"
+        }
+      ]
+    },
+    {
+      "group": "A5",
+      "zh": "展示 / 商业类",
+      "en": "Showcase & Commercial",
+      "codes": [
+        {
+          "id": "A501",
+          "zh": "开箱/抽卡",
+          "en": "Gacha & unboxing",
+          "rule": "抽卡结果、盲盒开箱、保底实况",
+          "counter_example": "皮肤展示（A502）",
+          "kind": "anchor"
+        },
+        {
+          "id": "A502",
+          "zh": "外观/皮肤展示",
+          "en": "Skins & cosmetics",
+          "rule": "外观、皮肤、时装、特效展示",
+          "counter_example": "抽卡过程",
+          "kind": "anchor"
+        },
+        {
+          "id": "A503",
+          "zh": "测评/技术向",
+          "en": "Review & tech",
+          "rule": "设备、性能、版本体验测评（设备外设评测算无关）",
+          "counter_example": "纯玩机且无游戏内容",
+          "kind": "anchor"
+        },
+        {
+          "id": "A504",
+          "zh": "官方 PV/宣传片",
+          "en": "Official trailer",
+          "rule": "官方宣传片、版本 PV、CG",
+          "counter_example": "玩家自制混剪",
+          "kind": "anchor"
+        },
+        {
+          "id": "A505",
+          "zh": "赛事/电竞内容",
+          "en": "Esports",
+          "rule": "比赛集锦、赛况、俱乐部物料",
+          "counter_example": "官方宣传 PV",
+          "kind": "anchor"
+        },
+        {
+          "id": "A506",
+          "zh": "广告/带货/联动",
+          "en": "Ad & collaboration",
+          "rule": "商业广告、带货、联动推广",
+          "counter_example": "游戏内正常内容",
+          "kind": "anchor"
+        },
+        {
+          "id": "A507",
+          "zh": "周边/实体商品",
+          "en": "Merchandise",
+          "rule": "手办、周边、实体商品展示",
+          "counter_example": "虚拟皮肤",
+          "kind": "anchor"
+        }
+      ]
+    },
+    {
+      "group": "A6",
+      "zh": "信息 / 社区类",
+      "en": "Information & Community",
+      "codes": [
+        {
+          "id": "A601",
+          "zh": "版本/资讯速递",
+          "en": "News & patch notes",
+          "rule": "版本更新、活动资讯播报",
+          "counter_example": "深度分析",
+          "kind": "anchor"
+        },
+        {
+          "id": "A602",
+          "zh": "榜单/盘点",
+          "en": "Ranking & listicle",
+          "rule": "排行榜、TOP10、盘点类",
+          "counter_example": "单一视频推荐",
+          "kind": "anchor"
+        },
+        {
+          "id": "A603",
+          "zh": "百科/科普合集",
+          "en": "Encyclopedia",
+          "rule": "系统性资料、百科式合集",
+          "counter_example": "单点攻略",
+          "kind": "anchor"
+        },
+        {
+          "id": "A604",
+          "zh": "争议/避雷/吐槽",
+          "en": "Controversy & complaints",
+          "rule": "争议事件、避雷、吐槽官方",
+          "counter_example": "正常差评测评",
+          "kind": "anchor"
+        },
+        {
+          "id": "A605",
+          "zh": "问答/互动",
+          "en": "Q&A & interaction",
+          "rule": "回答粉丝问题、互动征集",
+          "counter_example": "纯资讯",
+          "kind": "anchor"
+        }
+      ]
+    },
+    {
+      "group": "A7",
+      "zh": "例外 / 兜底",
+      "en": "Fallback",
+      "codes": [
+        {
+          "id": "A701",
+          "zh": "无强情节/纯氛围",
+          "en": "Ambient & low-narrative",
+          "rule": "有游戏画面但无情节、无情绪主张（挂机、纯风景、BGM 向）",
+          "counter_example": "A405（旅行/风景带叙事）",
+          "kind": "anchor"
+        },
+        {
+          "id": "A702",
+          "zh": "无关游戏内容",
+          "en": "Unrelated content",
+          "rule": "内容其实是别的游戏或完全无关（对应现有 flag=unrelated）",
+          "counter_example": "本游戏广告（算 A506）",
+          "kind": "anchor"
+        },
+        {
+          "id": "A999",
+          "zh": "其他（需填自由词）",
+          "en": "Other (specify)",
+          "rule": "以上都不符合，标注员必须填自由词",
+          "counter_example": "—",
+          "kind": "anchor"
+        }
+      ]
+    },
+    {
+      "group": "T",
+      "zh": "情绪触发点",
+      "en": "Emotional Trigger",
+      "codes": [
+        {
+          "id": "T01",
+          "zh": "情怀/回忆",
+          "en": "Nostalgia",
+          "mechanism": "老玩家记忆、版本怀旧、青春共鸣",
+          "expected_stance": "positive / mixed",
+          "kind": "trigger"
+        },
+        {
+          "id": "T02",
+          "zh": "反差/反转",
+          "en": "Contrast & twist",
+          "mechanism": "预期违背、剧情反转、身份反差",
+          "expected_stance": "mixed",
+          "kind": "trigger"
+        },
+        {
+          "id": "T03",
+          "zh": "共情/代入",
+          "en": "Empathy",
+          "mechanism": "能把自己代入角色或玩家处境",
+          "expected_stance": "positive / negative 两极",
+          "kind": "trigger"
+        },
+        {
+          "id": "T04",
+          "zh": "爽感/释放",
+          "en": "Catharsis",
+          "mechanism": "高光、碾压、成就带来的释放感",
+          "expected_stance": "positive",
+          "kind": "trigger"
+        },
+        {
+          "id": "T05",
+          "zh": "幽默/荒诞",
+          "en": "Humor",
+          "mechanism": "笑点、荒诞、无厘头",
+          "expected_stance": "positive / mixed",
+          "kind": "trigger"
+        },
+        {
+          "id": "T06",
+          "zh": "愤怒/争议",
+          "en": "Anger",
+          "mechanism": "不满、争论、对立（平衡性、氪金、剧情争议）",
+          "expected_stance": "negative",
+          "kind": "trigger"
+        },
+        {
+          "id": "T07",
+          "zh": "悬念/好奇",
+          "en": "Curiosity",
+          "mechanism": "未解之谜、预告、悬念驱动",
+          "expected_stance": "neutral / mixed",
+          "kind": "trigger"
+        },
+        {
+          "id": "T08",
+          "zh": "治愈/美感",
+          "en": "Aesthetic comfort",
+          "mechanism": "画面、音乐、氛围带来的舒适与美感",
+          "expected_stance": "positive / neutral",
+          "kind": "trigger"
+        },
+        {
+          "id": "T09",
+          "zh": "热忱/热爱",
+          "en": "Passion",
+          "mechanism": "对游戏本身的热爱、投入、信仰感",
+          "expected_stance": "positive",
+          "kind": "trigger"
+        },
+        {
+          "id": "T10",
+          "zh": "紧张/焦虑",
+          "en": "Tension",
+          "mechanism": "高压局势、恐怖、危险带来的紧张感",
+          "expected_stance": "mixed / neutral",
+          "kind": "trigger"
+        },
+        {
+          "id": "T99",
+          "zh": "无明显情绪触发",
+          "en": "No clear trigger",
+          "mechanism": "内容不带情绪主张",
+          "expected_stance": "neutral",
+          "kind": "trigger"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "groups": 8,
+    "anchors": 42,
+    "triggers": 11
+  }
+}

@@ -1,0 +1,21 @@
+# 基础
+numpy
+pandas
+requests
+pyyaml
+opencv-python-headless
+pillow
+openpyxl
+
+# 训练（本地 GPU 环境）
+torch>=2.4
+transformers>=4.45
+peft>=0.13
+accelerate
+
+# 音频/ASR（B4 基线与转写模态）
+faster-whisper
+
+# 数据（可选）
+pyarrow
+imageio-ffmpeg
