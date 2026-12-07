@@ -93,9 +93,25 @@ function parseModelJson(text) {
 var RATE = {}; // 实例内 best-effort 限流
 
 // OpenCode Go 网关要求 x-opencode-session 路由头；没有它上游会 502 MissingSessionID。
-var SESSION = (typeof crypto !== "undefined" && crypto.randomUUID)
-  ? "gameclip-demo-" + crypto.randomUUID()
-  : "gameclip-demo-" + Math.random().toString(36).slice(2);
+// 注意：Workers 的 global scope 禁止随机数/IO，所以 session id 必须在 handler 里惰性生成并缓存
+// （曾经在模块顶层调用 crypto.randomUUID()，导致 Deploy 报
+//  "Disallowed operation called within global scope"）。
+var _sessionCache = null;
+function sessionId(env) {
+  if (env && env.OPENCODE_SESSION) return env.OPENCODE_SESSION;
+  if (!_sessionCache) {
+    var rand;
+    try {
+      rand = (typeof crypto !== "undefined" && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : String(Math.random()).slice(2);
+    } catch (e) {
+      rand = String(Date.now());
+    }
+    _sessionCache = "gameclip-demo-" + rand;
+  }
+  return _sessionCache;
+}
 
 async function callUpstream(base, env, content, maxTokens) {
   var payload = {
@@ -112,7 +128,7 @@ async function callUpstream(base, env, content, maxTokens) {
     headers: {
       "Content-Type": "application/json",
       "Authorization": "Bearer " + env.UPSTREAM_KEY,
-      "x-opencode-session": env.OPENCODE_SESSION || SESSION
+      "x-opencode-session": sessionId(env)
     },
     body: JSON.stringify(payload)
   });
