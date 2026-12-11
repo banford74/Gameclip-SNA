@@ -16,23 +16,6 @@
 
 ![Gameclip-SNA end-to-end workflow (paper Figure 1)](docs/figures/fig1_workflow.png)
 
-## 0. 作品说明 / About the Work（双语）
-
-**目标用户 / Target users.** 校园视频博主（社团招新、活动 Vlog、晚会回顾）与游戏二创创作者（整活、攻略、剧情向）。Campus video creators (club recruitment, event vlogs, gala recaps) and game-content creators (memes, guides, story-driven edits).
-
-**实际问题 / The problem.** 剪完还没发、最怕「自己看着热血、观众看完无感」：开头劝退、中段掉情绪、结尾没落点、整活被误解成引战。发布前缺少一个「观众视角」的快速检查。Creators cannot see an audience's first reaction before publishing — the opening loses people, the middle sags, the ending lands flat, or a joke reads as flame bait.
-
-**使用方法 / How to use.** 打开 [点映厅 Preview Room](https://banford74.github.io/Gameclip-SNA/precheck.html) → 拖入视频（浏览器本地抽 8 帧，视频不上传）→ 30 秒拿到试映报告：整体氛围（正面/中性/负面/混合）、强度 1–5、8 点情绪轨迹（标出低谷/转折/落点）、画面内容概括、3–4 条可执行修改建议 → 按建议回剪辑软件调整，再试映一次；用「准/部分准/不准」反馈。Open the page, drop in a video (8 frames are extracted locally in the browser; the file is never uploaded), and get a report in ~30s: overall mood, intensity, an 8-point emotion trajectory with low/turn/landing markers, a content summary, and 3–4 actionable edits. Iterate, and rate the result.
-
-**AI 工具 / AI tools.** DeepSeek Harness 桌面端 AI Agent（deepseek-v4.1-flash）完成数据管线、标注台、提示梯实验、网页与报告初稿；自训练 Qwen3-VL-4B（4-bit QLoRA，1,049 条人工标注）负责本地离线推理与论文 B 臂；GitHub Pages 部署。Built with the DeepSeek Harness desktop agent (deepseek-v4.1-flash); a self-trained Qwen3-VL-4B (4-bit QLoRA on 1,049 human labels) provides offline inference for the paper's B arm; deployed on GitHub Pages.
-
-**用户反馈与改进 / Feedback & improvements.**
-
-1. **反馈（校园视频博主视角，开发期试用）**：「报告只有一句『观众反应』，看不出模型是不是真看了内容，而且建议太短、不够具体。」→ **改进**：报告新增「画面内容」概括（一句话描述画面里实际发生的事），「观众反应」与建议文案加长、写得更具体。
-   *Feedback:* "The report only had one line of audience reaction — I couldn't tell whether the model actually watched the content, and the suggestions were too short." → *Improvement:* added a content summary written from the frames, and lengthened the reaction text and suggestions.
-2. **反馈（游戏二创创作者视角，开发期试用）**：「20 条样例翻来覆去就那几类，看不出你们的样本有多多样，也不知道每条视频属于什么内容类型、触发了什么情绪。」→ **改进**：样例换成 v2 选样——7 款游戏、四种氛围各 5 条、同一游戏×同一类型不重复（原先光遇负面样例重复的两条已换掉）；每条报告底部新增一行「二轮标注参考码（AI 预填，非人工确认）：A301 整活 · T05 幽默」，展示内容形态与情绪触发点。
-   *Feedback:* "The 20 samples keep showing the same few types — I can't see how diverse your corpus is, and I can't tell what content form or emotional trigger each video has." → *Improvement:* re-selected the samples (7 games; 5 clips for each of the four moods; no repeated game×mood pair — the duplicated 光遇 negative samples were replaced), and each report now ends with a "round-2 reference codes (AI-prefilled, not human-confirmed)" line such as *A301 entertainment remix · T05 humour*.
-
 ## 1. Project Overview
 
 | Item | Content |
