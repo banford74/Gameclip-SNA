@@ -1,11 +1,3 @@
-﻿> **2026 AI Vibe Coding 大赛**
-> 主办单位｜香港中文大学（深圳）人文社科学院跨文化交流学科部
->
-> **2026 AI Vibe Coding Competition**
-> Presented by the Division of Intercultural Communication
-> School of Humanities and Social Science
-> The Chinese University of Hong Kong, Shenzhen
-
 # Gameclip-SNA · Game Short-Video Emotion Annotation & Benchmarking
 
 > A Douyin (TikTok China) corpus of 2,201 short videos from 8 long-running games, annotated by 4 annotators for **stance (4-way) / intensity / per-frame emotion trajectory / comment reaction**, with two benchmarks: the **A arm** (cloud MLLM prompt ladder; no weight updates) and the **B arm** (local Qwen3-VL-4B dual-head QLoRA). Companion to the paper *CSS5230 Final Project Report* (v1.0, kept local in `report/`, not distributed with this repository).
