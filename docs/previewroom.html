@@ -1,0 +1,1314 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>点映厅 Preview Room · 发之前，先坐进观众席</title>
+<meta name="description" content="发布前 30 秒，看看观众会怎么反应：氛围、强度、8 点情绪轨迹、可落地的修改建议。也可以玩 20 条真实样本：先猜氛围，再看云端大模型、本地小模型和人类标注分别怎么判断。Upload your clip or explore 20 real samples — see how audiences react before you post.">
+<style>
+  :root{
+    --bg:#0a1020; --bg2:#0d1630; --card:#111b33; --card2:#16223e; --line:#243252;
+    --txt:#e9effd; --dim:#93a0be; --dim2:#6a7897;
+    --gold:#ffc857; --blue:#5b8cff; --green:#2fd27f; --red:#ff5c7a; --gray:#9aa4b8;
+    --pos:#2fd27f; --neg:#ff5c7a; --neu:#9aa4b8; --mixed:#ffc857;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:radial-gradient(1100px 560px at 50% -240px,#17254d 0%,var(--bg) 58%) no-repeat,var(--bg);
+    color:var(--txt);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+  a{color:var(--blue);text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+  .hidden{display:none!important}
+  /* ---------- header ---------- */
+  .top{position:sticky;top:0;z-index:60;background:rgba(10,16,32,.84);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .top .wrap{display:flex;align-items:center;gap:14px;height:58px}
+  .brand{font-size:19px;font-weight:800;letter-spacing:.5px;white-space:nowrap}
+  .brand b{color:var(--gold)}
+  .nav{display:flex;gap:4px;margin-left:6px}
+  .nav a{font-size:14px;color:var(--dim);padding:6px 12px;border-radius:9px;transition:.15s;white-space:nowrap}
+  .nav a:hover{color:var(--txt);background:var(--card)}
+  .sp{flex:1}
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--dim);padding:7px 12px;font-size:13px;cursor:pointer;font-weight:600;transition:.15s}
+  .seg button.on{background:var(--card2);color:var(--gold)}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:10px;padding:8px 14px;font-size:14px;cursor:pointer;transition:.15s;white-space:nowrap}
+  .btn:hover{border-color:#3b5488;background:var(--card2)}
+  .btn.primary{background:linear-gradient(135deg,#3f6fe0,#5b8cff);border-color:transparent;font-weight:700}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.sm{padding:6px 12px;font-size:13px}
+  /* ---------- hero ---------- */
+  .hero{padding:46px 0 8px;text-align:center}
+  .hero h1{font-size:36px;line-height:1.22;margin:0 0 14px;letter-spacing:.5px}
+  .hero h1 em{font-style:normal;color:var(--gold)}
+  .hero p{max-width:720px;margin:0 auto;color:var(--dim);font-size:15.5px}
+  .steps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:22px 0 4px;font-size:13px;color:var(--dim)}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 14px}
+  .chip b{color:var(--txt)}
+  /* ---------- blocks ---------- */
+  .block{margin:34px 0 10px}
+  .block h2{font-size:20px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .block .sub{font-size:12.5px;color:var(--dim2);margin-bottom:14px}
+  /* ---------- upload ---------- */
+  .drop{border:1.5px dashed #2f436e;border-radius:18px;background:linear-gradient(180deg,rgba(91,140,255,.05),rgba(91,140,255,.015));padding:30px 20px;text-align:center;cursor:pointer;transition:.18s;position:relative}
+  .drop:hover,.drop.over{border-color:var(--blue);background:rgba(91,140,255,.09)}
+  .drop .big{font-size:17px;font-weight:700;margin-bottom:6px}
+  .drop .hint{font-size:13px;color:var(--dim2)}
+  .drop input{display:none}
+  .work{display:none;gap:14px;align-items:flex-start;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+  .work.on{display:flex}
+  .work .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:1 1 420px;min-width:260px;margin:0}
+  @media(min-width:720px){.work .strip{grid-template-columns:repeat(8,1fr)}}
+  .work .strip img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;background:#000;border:1px solid var(--line)}
+  .work .go{display:flex;flex-direction:column;gap:8px;min-width:200px;flex:1 1 220px}
+  .work .go .fn{font-size:12px;color:var(--dim2);word-break:break-all}
+  .samples-link{font-size:13px;color:var(--dim2);margin-top:14px}
+  /* ---------- sample grid (cases) ---------- */
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 16px;min-width:112px}
+  .stat b{display:block;font-size:20px;color:var(--gold)}
+  .stat span{font-size:12px;color:var(--dim)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;padding:14px 0 6px}
+  .card-sample{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:.18s;position:relative}
+  .card-sample:hover{transform:translateY(-3px);border-color:#3b5488;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .card-sample img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#000}
+  .card-sample .meta{padding:10px 12px 12px}
+  .card-sample .g{font-size:12px;color:var(--dim2)}
+  .card-sample .t{font-size:13.5px;font-weight:600;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:40px}
+  .card-sample .q{position:absolute;top:8px;right:8px;background:rgba(11,17,32,.75);border:1px solid var(--line);border-radius:99px;font-size:12px;padding:2px 10px;color:var(--gold)}
+  .card-sample .lbl{position:absolute;top:8px;left:8px;background:rgba(11,17,32,.75);border:1px solid var(--line);border-radius:99px;font-size:12px;padding:2px 10px;color:var(--dim)}
+  /* ---------- shared cards ---------- */
+  .banner{display:none;border:1px solid rgba(255,200,87,.4);background:rgba(255,200,87,.08);color:#ffe6a8;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+  .banner.on{display:block}
+  .grid2{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:860px){.grid2{grid-template-columns:1fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .card h3{font-size:14px;color:var(--dim);font-weight:600;margin:0 0 10px;letter-spacing:.3px;display:flex;align-items:center;gap:6px}
+  .card h3 .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block}
+  .diag{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .stanceBig{font-size:26px;font-weight:800;letter-spacing:.5px}
+  .intDots{display:flex;gap:5px;margin-top:6px}
+  .intDots i{width:16px;height:16px;border-radius:5px;background:#1d2a4a;display:inline-block}
+  .intDots i.on{background:var(--gold)}
+  .kv{font-size:12.5px;color:var(--dim2);margin-top:2px}
+  .one{font-size:14.5px;margin-top:10px;color:#d7e0f5}
+  .svgbox{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:6px 4px 2px}
+  .lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);padding:6px 8px 2px}
+  .lgd i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+  .adv{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .adv li{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.55;display:flex;gap:10px}
+  .adv li .n{flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:rgba(91,140,255,.16);color:var(--blue);font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .adv li b{color:var(--txt)}
+  .bars{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .bar .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:3px}
+  .bar .tr{height:8px;border-radius:6px;background:#1b2747;overflow:hidden}
+  .bar .fl{height:100%;border-radius:6px}
+  .themes{font-size:12px;color:var(--dim2);margin-top:8px}
+  .vid{width:100%;max-height:420px;background:#000;border-radius:12px;border:1px solid var(--line);display:block}
+  .strip2{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:10px}
+  .strip2 img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;cursor:zoom-in;border:1px solid var(--line);display:block}
+  .strip2 img:hover{border-color:var(--blue)}
+  .lb{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;cursor:zoom-out;padding:22px}
+  .lb.on{display:flex}
+  .lb img{max-width:94vw;max-height:88vh;border-radius:10px;box-shadow:0 20px 80px rgba(0,0,0,.6)}
+  .lb .x{position:fixed;top:12px;right:22px;font-size:34px;color:#fff;line-height:1;cursor:pointer;opacity:.85}
+  .lb .x:hover{opacity:1}
+  .badge{display:inline-block;border-radius:99px;padding:0 9px;font-size:12px;font-weight:700;border:1px solid transparent}
+  .badge.positive{color:var(--pos);background:rgba(47,210,127,.12);border-color:rgba(47,210,127,.35)}
+  .badge.negative{color:var(--neg);background:rgba(255,92,122,.12);border-color:rgba(255,92,122,.35)}
+  .badge.neutral{color:var(--neu);background:rgba(154,164,184,.12);border-color:rgba(154,164,184,.35)}
+  .badge.mixed{color:var(--mixed);background:rgba(255,200,87,.12);border-color:rgba(255,200,87,.35)}
+  .badge.none{color:var(--dim2);border-color:var(--line)}
+  .ok{color:var(--green)} .bad{color:var(--neg)}
+  .ref{font-size:12.5px;color:var(--dim);line-height:1.7;margin-top:4px}
+  .note{font-size:12px;color:var(--dim2);margin-top:6px}
+  /* ---------- feedback ---------- */
+  .fb{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px;margin-top:14px}
+  .fb h4{margin:0 0 2px;font-size:15px}
+  .fb .hint{font-size:12.5px;color:var(--dim2)}
+  .opts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .opt{border:1.5px solid var(--line);background:var(--bg2);color:var(--txt);border-radius:10px;padding:8px 16px;font-size:13.5px;cursor:pointer;transition:.15s}
+  .opt:hover{border-color:#3b5488}
+  .opt.on{border-color:var(--gold);background:rgba(255,200,87,.1);color:var(--gold);font-weight:700}
+  .fb textarea{width:100%;min-height:60px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);padding:10px;font:14px/1.5 inherit;resize:vertical}
+  .fb .act{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center}
+  .fb .thx{display:none;font-size:13.5px;color:var(--green)}
+  .fb .thx.on{display:block}
+  /* ---------- panel ---------- */
+  .panel{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px 18px;margin:30px 0}
+  .panel h2{font-size:17px;margin:0 0 2px}
+  .panel .sub{font-size:12.5px;color:var(--dim2);margin-bottom:10px}
+  .fblist{display:flex;flex-direction:column;gap:8px}
+  .fbl{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;background:var(--bg2)}
+  .fbl .rs{color:var(--dim2);font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .empty{color:var(--dim2);font-size:13px;padding:4px 0}
+  .act{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  /* ---------- viewer ---------- */
+  .viewer{position:fixed;inset:0;z-index:100;background:rgba(4,8,18,.78);backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px 60px}
+  .vcard{width:min(980px,100%);background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:20px 22px 26px;position:relative}
+  .vclose{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--dim);font-size:20px;cursor:pointer}
+  .vclose:hover{color:#fff;border-color:#3b5488}
+  .vhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:2px 0 12px;padding-right:44px}
+  .vhead .g{font-size:13px;color:var(--blue);border:1px solid rgba(91,140,255,.35);background:rgba(91,140,255,.08);border-radius:99px;padding:2px 10px}
+  .vhead .t{font-weight:700;font-size:16px;flex:1;min-width:200px}
+  .vhead .d{font-size:13px;color:var(--dim2)}
+  .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 18px}
+  @media(min-width:720px){.strip{grid-template-columns:repeat(8,1fr)}}
+  .strip img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:#000;border:1px solid var(--line);cursor:zoom-in}
+  h3.sec{font-size:17px;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+  h3.sec small{font-size:12px;color:var(--dim2);font-weight:400}
+  .sbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:640px}
+  .sbtn{border:1.5px solid var(--line);background:var(--card);color:var(--txt);border-radius:12px;padding:12px 6px;font-size:15px;font-weight:700;cursor:pointer;transition:.15s}
+  .sbtn small{display:block;font-size:11px;color:var(--dim2);font-weight:400;margin-top:2px}
+  .sbtn:hover{border-color:#3b5488}
+  .sbtn.on{border-color:var(--blue);background:rgba(91,140,255,.14)}
+  .sbtn[data-s="positive"].on{border-color:var(--pos);background:rgba(47,210,127,.12)}
+  .sbtn[data-s="negative"].on{border-color:var(--neg);background:rgba(255,92,122,.12)}
+  .sbtn[data-s="neutral"].on{border-color:var(--neu);background:rgba(154,164,184,.12)}
+  .sbtn[data-s="mixed"].on{border-color:var(--mixed);background:rgba(255,200,87,.12)}
+  .ints{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+  .ints span{font-size:13px;color:var(--dim);margin-right:4px}
+  .ibtn{width:42px;height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--dim);font-weight:700;cursor:pointer}
+  .ibtn.on{border-color:var(--gold);color:var(--gold);background:rgba(255,200,87,.1)}
+  .cmp{width:100%;border-collapse:collapse;margin:4px 0}
+  .cmp th,.cmp td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:top}
+  .cmp th{color:var(--dim);font-weight:600;font-size:12px;letter-spacing:.4px}
+  .cmp tr.me td{background:rgba(91,140,255,.06)}
+  .cmp .who{font-weight:700;white-space:nowrap}
+  .ev{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  .ev .row{display:flex;gap:10px;padding:6px 0;font-size:13.5px;border-bottom:1px dashed rgba(36,50,82,.6)}
+  .ev .row:last-child{border-bottom:0}
+  .ev .who{flex:0 0 118px;color:var(--dim2);font-size:12px;padding-top:2px}
+  .cmt{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  .cmt .bars{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+  .bar{flex:1;min-width:120px}
+  /* ---------- about / modal ---------- */
+  .modal{position:fixed;inset:0;z-index:120;background:rgba(4,8,18,.76);display:flex;align-items:center;justify-content:center;padding:18px}
+  .modal.hidden{display:none}
+  .mcard{width:min(760px,100%);max-height:86vh;overflow-y:auto;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:22px 24px;position:relative}
+  .mcard h2{margin:0 0 10px;font-size:20px}
+  .mcard h3{font-size:15px;margin:16px 0 6px;color:var(--gold)}
+  .mcard p,.mcard li{font-size:14px;color:var(--dim);margin:4px 0}
+  .mcard ul{padding-left:20px}
+  .mclose{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--dim);font-size:20px;cursor:pointer}
+  .mclose:hover{color:#fff}
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:#1c2a4d;border:1px solid #3b5488;color:#fff;border-radius:12px;padding:10px 18px;font-size:14px;opacity:0;transition:.25s;z-index:200;pointer-events:none;max-width:88vw;text-align:center}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{padding:34px 0 46px;color:var(--dim2);font-size:12.5px;text-align:center;line-height:1.8}
+  footer a{color:var(--dim)}
+  @media(max-width:760px){
+    .nav{display:none}
+    .hero h1{font-size:27px}
+    .drop{padding:22px 14px}
+    .diag{gap:12px}
+    .stanceBig{font-size:22px}
+    .stats{gap:8px}
+    .stat{min-width:96px;padding:8px 12px}
+    .sbtns{grid-template-columns:repeat(2,1fr)}
+    .vcard{padding:16px 14px 20px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">点映厅 <b>Preview Room</b></div>
+    <nav class="nav">
+      <a href="#try" data-i18n="nav.try">试映</a>
+      <a href="#cases" data-i18n="nav.cases">案例互动</a>
+    </nav>
+    <div class="sp"></div>
+    <div class="seg" id="langSeg">
+      <button data-lang="zh" class="on">中文</button>
+      <button data-lang="en">EN</button>
+    </div>
+    <button class="btn" id="btnAbout" data-i18n="nav.about">关于</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1 data-i18n-html="hero.h1">发之前，先<em>坐进观众席</em>看一眼</h1>
+    <p data-i18n="hero.p">上传你剪好的视频（浏览器里抽 8 帧，视频不上传）——30 秒拿到一份「观众会怎么反应」的试映报告：整体氛围、情绪强度、8 点情绪轨迹，外加几条能直接改的建议。</p>
+    <div class="steps">
+      <span class="chip"><b>①</b> <span data-i18n="steps.1">拖入视频，或点案例</span></span>
+      <span class="chip"><b>②</b> <span data-i18n="steps.2">本地抽 8 帧</span></span>
+      <span class="chip"><b>③</b> <span data-i18n="steps.3">氛围 + 轨迹 + 建议</span></span>
+      <span class="chip"><b>④</b> <span data-i18n="steps.4">反馈准不准</span></span>
+    </div>
+  </section>
+
+  <!-- ============ 试映 ============ -->
+  <section class="block" id="try">
+    <h2 data-i18n="try.h2">上传我的视频</h2>
+    <div class="sub" data-i18n="try.sub">支持 mp4 / mov / webm；纯本地抽帧，视频文件不上传。没有视频？去下面「案例互动」看 20 条真实样本。</div>
+    <div class="drop" id="drop">
+      <input type="file" id="file" accept="video/*">
+      <div class="big" data-i18n="drop.big">拖入视频，或点这里选择文件</div>
+      <div class="hint" data-i18n="drop.hint">推荐 15 秒 – 3 分钟的短视频 · 处理在你的浏览器里完成</div>
+    </div>
+    <div class="work" id="work">
+      <div class="strip" id="ustrip"></div>
+      <div class="go">
+        <div class="fn" id="ufn"></div>
+        <button class="btn primary" id="btnCheck" style="width:100%" data-i18n="btn.check">开始试映</button>
+        <div class="hint" id="ustatus" data-i18n="u.ready">已抽 8 帧，等待试映</div>
+      </div>
+    </div>
+    <div class="samples-link" data-i18n="try.link">没有视频？向下滑到「案例互动」，20 条真实样本可以直接玩。</div>
+
+    <!-- 上传后的报告 -->
+    <div id="report" class="hidden">
+      <div class="banner" id="banner"></div>
+      <div class="block" style="margin-top:22px">
+        <h2 data-i18n="report.h2">试映报告</h2>
+        <div class="sub" id="rsub"></div>
+      </div>
+      <div class="card" id="rMedia" style="margin-top:10px">
+        <h3><span class="dot"></span><span data-i18n="report.media">素材预览（点任意帧可放大）</span></h3>
+        <video class="vid" id="rVid" controls preload="metadata" playsinline></video>
+        <div class="strip2" id="rFrames"></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3><span class="dot"></span><span data-i18n="report.first">观众第一反应</span></h3>
+          <div class="diag">
+            <div>
+              <div class="stanceBig" id="rStance"></div>
+              <div class="kv" id="rStanceSub"></div>
+            </div>
+            <div>
+              <div class="kv" data-i18n="report.intensity">情绪强度</div>
+              <div class="intDots" id="rInt"></div>
+            </div>
+          </div>
+          <div class="one" id="rOne"></div>
+        </div>
+        <div class="card">
+          <h3><span class="dot"></span><span data-i18n="report.trace">8 点情绪轨迹</span></h3>
+          <div class="svgbox" id="rChart"></div>
+          <div class="lgd">
+            <span><i style="background:var(--gold)"></i><span data-i18n="legend.clip">本条视频</span></span>
+            <span><i style="background:#5a6b90;border-top:2px dashed #5a6b90;height:0"></i><span data-i18n="legend.avg">同游戏平均</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3><span class="dot"></span><span data-i18n="report.advice">可以怎么改（自动生成）</span></h3>
+        <ul class="adv" id="rAdv"></ul>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3><span class="dot"></span><span data-i18n="report.crowd">观众群像（评论区风向）</span></h3>
+        <div class="bars" id="rCmt"></div>
+        <div class="themes" id="rThemes"></div>
+      </div>
+      <div class="fb">
+        <h4 data-i18n="fb.h4">这份试映报告，准吗？</h4>
+        <div class="hint" data-i18n="fb.hint">你的反馈会进入下一版（判断和建议规则都会按反馈调整）。</div>
+        <div class="opts" id="opts">
+          <button class="opt" data-a="yes" data-i18n="fb.yes">准，和我想的一样</button>
+          <button class="opt" data-a="partial" data-i18n="fb.partial">部分准，细节有出入</button>
+          <button class="opt" data-a="no" data-i18n="fb.no">不准，完全说反了</button>
+        </div>
+        <textarea id="reason" data-i18n-ph="fb.ph" placeholder="哪条建议有用/没用？哪里判断错了？（可选，但很有帮助）"></textarea>
+        <div class="act">
+          <button class="btn primary" id="btnFb" disabled data-i18n="fb.submit">提交反馈</button>
+          <span class="thx" id="thx" data-i18n="fb.thx">已记录，谢谢！这条反馈会帮我们改进。</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 案例 ============ -->
+  <section class="block" id="cases">
+    <h2 data-i18n="cases.h2">案例互动：先猜，再看 AI 与人类怎么判断</h2>
+    <div class="sub" data-i18n="cases.sub">20 条真实样本（7 款游戏，来自人工标注测试集，已匿名化）。先凭直觉猜氛围与强度，再揭晓人类标注、云端大模型、本地小模型各自的判断。</div>
+    <div class="stats">
+      <div class="stat"><b id="statN">—</b><span data-i18n="cases.n">条真实样本</span></div>
+      <div class="stat"><b>7</b><span data-i18n="cases.games">款游戏</span></div>
+      <div class="stat"><b>2</b><span data-i18n="cases.models">个 AI 视角</span></div>
+      <div class="stat"><b id="statFb">0</b><span data-i18n="cases.fb">我的反馈</span></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="myfb.h2">我的反馈</h2>
+    <div class="sub" data-i18n="myfb.sub">只保存在你的浏览器里，可导出 CSV。不含任何个人信息。</div>
+    <div class="fblist" id="fbList"><div class="empty" data-i18n="myfb.empty">还没有反馈——体验任意一条试映或样本后提交即可。</div></div>
+    <div class="act">
+      <button class="btn" id="btnExport" data-i18n="myfb.export">导出 CSV</button>
+      <button class="btn" id="btnCopy" data-i18n="myfb.copy">复制反馈</button>
+      <button class="btn" id="btnClear" data-i18n="myfb.clear">清空</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div data-i18n="foot.1">样本与判断来自课程项目的离线评测 · 纯前端 · 视频不上传 · 帧图仅本地用于分析</div>
+  <div style="margin-top:6px"><a href="https://github.com/banford74/Gameclip-SNA" target="_blank" rel="noopener" data-i18n="foot.repo">GitHub 仓库 Gameclip-SNA</a> · <span data-i18n="foot.2">模型：云端 deepseek 提示梯 R3 · 本地 Qwen3-VL-4B + QLoRA</span></div>
+</footer>
+
+<!-- ============ 案例 viewer ============ -->
+<div class="viewer hidden" id="viewer">
+  <div class="vcard">
+    <button class="vclose" id="vclose">×</button>
+    <div class="vhead">
+      <span class="g" id="vgame"></span>
+      <span class="t" id="vtitle"></span>
+      <span class="d" id="vdur"></span>
+    </div>
+    <div class="strip" id="strip"></div>
+
+    <div id="quizBox">
+      <h3 class="sec"><span data-i18n="quiz.h">① 你觉得这条视频的氛围是？</span><small data-i18n="quiz.sub">先凭直觉，别纠结</small></h3>
+      <div class="sbtns" id="sbtns">
+        <button class="sbtn" data-s="positive"><span data-i18n="stance.positive">正面</span><small data-i18n="stance.positive.sub">正向安利 / 喜欢</small></button>
+        <button class="sbtn" data-s="neutral"><span data-i18n="stance.neutral">中性</span><small data-i18n="stance.neutral.sub">就事论事 / 没情绪</small></button>
+        <button class="sbtn" data-s="negative"><span data-i18n="stance.negative">负面</span><small data-i18n="stance.negative.sub">吐槽 / 生气 / 失望</small></button>
+        <button class="sbtn" data-s="mixed"><span data-i18n="stance.mixed">混合</span><small data-i18n="stance.mixed.sub">又爱又恨 / 反转</small></button>
+      </div>
+      <div class="ints" id="ints">
+        <span data-i18n="quiz.int">强度</span>
+        <button class="ibtn" data-i="1">1</button><button class="ibtn" data-i="2">2</button>
+        <button class="ibtn" data-i="3">3</button><button class="ibtn" data-i="4">4</button>
+        <button class="ibtn" data-i="5">5</button>
+        <span class="hint" data-i18n="quiz.optional">（可选）</span>
+      </div>
+      <div class="act">
+        <button class="btn primary" id="btnReveal" disabled data-i18n="quiz.reveal">② 揭晓 AI 与人类标注</button>
+      </div>
+    </div>
+
+    <div id="revealBox" class="hidden">
+      <h3 class="sec"><span data-i18n="reveal.h">② 揭晓</span><small data-i18n="reveal.sub">人类标注 vs 云端大模型 vs 本地小模型</small></h3>
+      <table class="cmp" id="cmp"></table>
+      <div class="card" style="margin-top:14px">
+        <h3><span class="dot"></span><span data-i18n="report.first">观众第一反应</span></h3>
+        <div class="one" id="vOne"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3><span class="dot"></span><span data-i18n="report.trace">8 点情绪轨迹</span></h3>
+        <div class="svgbox" id="vChart"></div>
+        <div class="lgd" id="vLgd"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3><span class="dot"></span><span data-i18n="report.advice">可以怎么改（自动生成）</span></h3>
+        <ul class="adv" id="vAdv"></ul>
+      </div>
+      <div class="ev" id="ev"></div>
+      <div class="cmt" id="cmt"></div>
+
+      <div class="fb">
+        <h4 data-i18n="vfb.h4">③ AI 和你的感觉一致吗？</h4>
+        <div class="hint" data-i18n="vfb.hint">你的反馈会帮我们改进标注与提示词——这不只是打分，是共同标注。</div>
+        <div class="opts" id="agreeOpts">
+          <button class="opt" data-a="yes" data-i18n="vfb.yes">完全一致</button>
+          <button class="opt" data-a="partial" data-i18n="vfb.partial">部分一致</button>
+          <button class="opt" data-a="no" data-i18n="vfb.no">完全不一致</button>
+        </div>
+        <textarea id="reason2" data-i18n-ph="vfb.ph" placeholder="哪里不一致？或者你想补充的判断依据（可选）"></textarea>
+        <div class="act">
+          <button class="btn primary" id="btnFb2" disabled data-i18n="vfb.submit">提交反馈</button>
+          <button class="btn" id="btnNext" data-i18n="vfb.next">再看一条</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ about ============ -->
+<div class="modal hidden" id="about">
+  <div class="mcard">
+    <button class="mclose" id="mclose">×</button>
+    <div data-lang-only="zh">
+      <h2>关于「点映厅 Preview Room」</h2>
+      <h3>为谁解决什么问题</h3>
+      <p>给<b>校园视频博主</b>和<b>游戏二创创作者</b>：剪完一条视频、还没发布时，最怕的是「自己看着热血、观众看完无感」——社团招新视频不够燃、活动 Vlog 平淡没记忆点、整活视频被误解成引战、攻略视频前三秒劝退。点映厅让你在发布前，用观众视角先看一遍：观众的第一反应是什么、情绪在哪个时点掉下来、结尾落在哪，以及几条能直接下手的修改建议。</p>
+      <h3>怎么用</h3>
+      <ul>
+        <li>拖入视频（或点下方案例）；浏览器本地抽 8 帧，视频文件不会离开你的电脑；</li>
+        <li>30 秒内得到试映报告：氛围（正面/中性/负面/混合）、强度 1–5、8 点情绪轨迹（标出低谷、转折、落点）；</li>
+        <li>按「可以怎么改」的建议回到剪辑软件调整，再试映一次；</li>
+        <li>也可以在「案例互动」里先猜氛围，再对比人类标注 / 云端大模型 / 本地小模型的判断；</li>
+        <li>用「准 / 部分准 / 不准」+ 理由反馈，反馈保存在本地、可导出 CSV。</li>
+      </ul>
+      <h3>根据反馈做了哪些改进</h3>
+      <p>第一版报告只有一句「观众反应」，看不出模型是不是真看了内容，建议也太短——这一版新增了「画面内容」概括（模型用一句话描述画面里实际发生的事），并把观众反应和修改建议写得更长、更具体；同时把「看片秒懂」的案例互动合并进来，并在右上角提供中英切换。反馈也从「是/否」改成三档 + 理由框，方便说出哪里不准。</p>
+      <h3>技术说明与诚实声明</h3>
+      <p>这是「发布前参考」，不是「爆款预测」——判断来自真实标注数据上的离线评测，只用来给剪辑方向提个醒，不保证每条都准。案例报告来自离线评测；上传视频后，8 帧会发给云端做实时推理（视频文件本身不会上传）。云端未接通时会回退到最相似的样例报告。样本标题与模型原始输出保留原文，供对照。</p>
+      <p style="margin-top:12px"><a href="https://github.com/banford74/Gameclip-SNA" target="_blank" rel="noopener">GitHub 仓库</a></p>
+    </div>
+    <div data-lang-only="en" class="hidden">
+      <h2>About Preview Room</h2>
+      <h3>Who it is for</h3>
+      <p>For <b>campus video creators</b> and <b>game-clip editors</b>: after you finish a cut and before you publish, the real risk is "it feels great to me, but leaves viewers cold" — a club-recruitment clip without heat, a flat event vlog, a joke clip misread as a fight, a guide that loses people in 3 seconds. Preview Room lets you watch your clip through the audience's eyes first: their first reaction, when the emotion drops, where it lands, and a few concrete things to change.</p>
+      <h3>How to use it</h3>
+      <ul>
+        <li>Drop a video (or open a case below); 8 frames are extracted in your browser — the file never leaves your computer;</li>
+        <li>Get a report in ~30 seconds: stance (positive / neutral / negative / mixed), intensity 1–5, an 8-point emotion trace (low point, turn, landing), and writing advice;</li>
+        <li>Go back to your editor with the "what to change" list, then preview again;</li>
+        <li>Or play the case quiz: guess the stance first, then compare human labels, cloud LLM and the local model;</li>
+        <li>Tell us whether it felt right (yes / partly / no) — feedback stays in your browser and exports to CSV.</li>
+      </ul>
+      <h3>What changed from feedback</h3>
+      <p>Version one only said "audience reaction" in one line — you could not tell whether the model actually watched the clip. This version adds a one-sentence "what's in the clip" summary, longer audience reactions and advice, merges the case-game view in, and adds a language switch.</p>
+      <h3>Honest notes</h3>
+      <p>This is a pre-publish reference, not a virality predictor. Judgements come from offline evaluation on hand-labeled data; they are hints for editing direction, not guarantees. Case reports are precomputed offline; when you upload a video, its 8 frames are sent to the cloud for live inference (the video file itself is not uploaded). If the cloud is unreachable, the report falls back to the most similar sample. Sample titles and raw model output stay in the original language for reference.</p>
+      <p style="margin-top:12px"><a href="https://github.com/banford74/Gameclip-SNA" target="_blank" rel="noopener">GitHub repository</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- 帧图放大 -->
+<div class="lb" id="lb"><img id="lbImg" alt=""><span class="x" id="lbX">×</span></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= i18n ================= */
+var T = {
+  zh: {
+    "nav.try":"试映", "nav.cases":"案例互动", "nav.about":"关于 / About",
+    "hero.h1":"发之前，先<em>坐进观众席</em>看一眼",
+    "hero.p":"上传你剪好的视频（浏览器里抽 8 帧，视频不上传）——30 秒拿到一份「观众会怎么反应」的试映报告：整体氛围、情绪强度、8 点情绪轨迹，外加几条能直接改的建议。",
+    "steps.1":"拖入视频，或点案例", "steps.2":"本地抽 8 帧", "steps.3":"氛围 + 轨迹 + 建议", "steps.4":"反馈准不准",
+    "try.h2":"上传我的视频",
+    "try.sub":"支持 mp4 / mov / webm；纯本地抽帧，视频文件不上传。没有视频？去下面「案例互动」看 20 条真实样本。",
+    "try.link":"没有视频？向下滑到「案例互动」，20 条真实样本可以直接玩。",
+    "drop.big":"拖入视频，或点这里选择文件",
+    "drop.hint":"推荐 15 秒 – 3 分钟的短视频 · 处理在你的浏览器里完成",
+    "btn.check":"开始试映", "u.ready":"已抽 8 帧，等待试映",
+    "u.extracting":"正在抽帧…", "u.live":"正在请求云端实时推理…（约 10–40 秒）",
+    "u.liveDone":"实时推理完成（云端 MLLM）", "u.match":"匹配最相似样例…",
+    "u.frames":"已抽 {n} 帧，可以试映了",
+    "err.video":"请选择视频文件（mp4 / mov / webm）",
+    "err.read":"这个视频格式浏览器读不了（试试 mp4）",
+    "cases.h2":"案例互动：先猜，再看 AI 与人类怎么判断",
+    "cases.sub":"20 条真实样本（7 款游戏，来自人工标注测试集，已匿名化）。先凭直觉猜氛围与强度，再揭晓人类标注、云端大模型、本地小模型各自的判断。",
+    "cases.n":"条真实样本", "cases.games":"款游戏", "cases.models":"个 AI 视角", "cases.fb":"我的反馈",
+    "report.h2":"试映报告", "report.media":"素材预览（点任意帧可放大）",
+    "report.first":"观众第一反应", "report.intensity":"情绪强度",
+    "report.trace":"8 点情绪轨迹", "report.advice":"可以怎么改（自动生成）",
+    "report.crowd":"观众群像（评论区风向）",
+    "legend.clip":"本条视频", "legend.avg":"同游戏平均",
+    "legend.human":"人类标注", "legend.a3":"云端 A3（deepseek 提示梯）", "legend.b1":"本地 B1（4B QLoRA）", "legend.notrace":"（无轨迹数据）",
+    "fb.h4":"这份试映报告，准吗？", "fb.hint":"你的反馈会进入下一版（判断和建议规则都会按反馈调整）。",
+    "fb.yes":"准，和我想的一样", "fb.partial":"部分准，细节有出入", "fb.no":"不准，完全说反了",
+    "fb.ph":"哪条建议有用/没用？哪里判断错了？（可选，但很有帮助）",
+    "fb.submit":"提交反馈", "fb.thx":"已记录，谢谢！这条反馈会帮我们改进。",
+    "myfb.h2":"我的反馈", "myfb.sub":"只保存在你的浏览器里，可导出 CSV。不含任何个人信息。",
+    "myfb.empty":"还没有反馈——体验任意一条试映或样本后提交即可。",
+    "myfb.export":"导出 CSV", "myfb.copy":"复制反馈", "myfb.clear":"清空",
+    "foot.1":"样本与判断来自课程项目的离线评测 · 纯前端 · 视频不上传 · 帧图仅本地用于分析",
+    "foot.repo":"GitHub 仓库 Gameclip-SNA",
+    "foot.2":"模型：云端 deepseek 提示梯 R3 · 本地 Qwen3-VL-4B + QLoRA",
+    "quiz.h":"① 你觉得这条视频的氛围是？", "quiz.sub":"先凭直觉，别纠结",
+    "quiz.int":"强度", "quiz.optional":"（可选）", "quiz.reveal":"② 揭晓 AI 与人类标注",
+    "stance.positive":"正面", "stance.positive.sub":"正向安利 / 喜欢",
+    "stance.neutral":"中性", "stance.neutral.sub":"就事论事 / 没情绪",
+    "stance.negative":"负面", "stance.negative.sub":"吐槽 / 生气 / 失望",
+    "stance.mixed":"混合", "stance.mixed.sub":"又爱又恨 / 反转",
+    "reveal.h":"② 揭晓", "reveal.sub":"人类标注 vs 云端大模型 vs 本地小模型",
+    "vfb.h4":"③ AI 和你的感觉一致吗？",
+    "vfb.hint":"你的反馈会帮我们改进标注与提示词——这不只是打分，是共同标注。",
+    "vfb.yes":"完全一致", "vfb.partial":"部分一致", "vfb.no":"完全不一致",
+    "vfb.ph":"哪里不一致？或者你想补充的判断依据（可选）",
+    "vfb.submit":"提交反馈", "vfb.next":"再看一条",
+    "cmp.who":"视角", "cmp.stance":"氛围", "cmp.int":"强度", "cmp.match":"与人类一致",
+    "cmp.you":"你", "cmp.human":"人类标注", "cmp.a3":"云端 A3 · deepseek 提示梯", "cmp.b1":"本地 B1 · 4B QLoRA",
+    "cmp.agreeYou":"✓ 你和人类一致", "cmp.disagreeYou":"与人类不同",
+    "ev.human":"人类标注依据", "ev.a3":"云端 A3 依据", "ev.b1":"本地 B1 依据", "ev.none":"（未给出）",
+    "cmt.human":"评论区真实风向（人类标注·{n} 条评论）", "cmt.b1":"评论区风向（本地 B1 模型预测）",
+    "cmt.themes":"热词：",
+    "one.positive":"观众大概率会被安利——评论区以「种草 / 好评」为主。",
+    "one.negative":"观众大概率会反感或吐槽——发布前想清楚这是不是你想要的效果。",
+    "one.neutral":"观众更多是围观、玩梗、就事论事——情绪不浓，记忆点要靠内容本身。",
+    "one.mixed":"观众可能分成两派、又爱又恨——这类视频最容易出「爆」也最容易引战。",
+    "one.intHigh":" 强度 {n}/5，情绪很浓，节奏可以更炸。",
+    "one.intLow":" 强度 {n}/5，整体偏平，注意别让人划走。",
+    "one.intMid":" 强度 {n}/5，张弛适中。",
+    "summary.label":"画面内容：", "reaction.label":"观众反应：",
+    "at.label":"二轮标注参考码（AI 预填，非人工确认）：",
+    "live.note":"实时推理输出为模型原文（中文）。",
+    "live.banner":"实时模式：你的 8 帧已发给云端 MLLM 推理（视频文件本身不离开浏览器）。以下为这条视频的试映报告。",
+    "demo.banner":"演示模式：云端实时推理暂不可用。你的视频（{f} 帧已在浏览器就绪）与样例 <b>#{n} · {g}</b> 视觉最相似（相似度 {s}），下面展示该样例的试映报告结构。",
+    "rsub.sample":"样例 #{n} · {g} · {d} 秒 · 共 {f} 帧",
+    "rsub.live":"你的视频 · 实时推理 · 共 {f} 帧",
+    "banner.ok":"演示模式：已匹配最相似的官方样例",
+    "banner.fail":"实时推理不可用：{e}，已回退演示模式",
+    "toast.sampleFail":"样例加载失败：", "toast.nofb":"还没有反馈", "toast.copied":"已复制到剪贴板",
+    "toast.copyFail":"复制失败，请用导出 CSV", "toast.exported":"已导出 {n} 条反馈",
+    "toast.fbDone":"已记录，谢谢！", "toast.cleared":"已清空", "toast.confirmClear":"清空本机保存的全部反馈？",
+    "toast.demo":"演示模式：已匹配最相似的官方样例",
+    "mixed.pos_to_neg":"先正后负", "mixed.neg_to_pos":"先负后正", "mixed.interleaved":"正负交织", "mixed.coexist":"正负并存",
+    "misc.frames":"共 {n} 帧", "misc.sec":"{d} 秒",
+    "adv.missing":"轨迹数据缺失，无法生成建议。",
+    "adv.startCold":"<b>开头偏冷</b>：前 2 帧效价 {v}，观众可能在 3 秒内划走。把最有冲击力的一帧或一句钩子字幕提到最前面。",
+    "adv.startFlat":"<b>开头偏平</b>：前 2 帧效价 {v}，不够抓人。开场加一个钩子（高光画面 / 悬念字幕 / 反差配乐）试试。",
+    "adv.turn":"<b>第 {i} 帧是情绪转折</b>（Δ{d}）：观众情绪在这里跳变，建议在转折处补一个过渡（BGM 切点 / 花字 / 镜头切换），否则容易显得跳跃。",
+    "adv.low":"<b>第 {i} 帧是低谷</b>（{v}）：看看这里是不是拖了节奏；如果为了铺垫，建议压短 1–2 秒。",
+    "adv.endNeg":"<b>结尾落在偏负</b>（最后 2 帧均值 {v}）：观众看完的最后一口气是沉的。发布文案/封面建议中和，或补一个反转、彩蛋收尾。",
+    "adv.swing":"<b>情绪起伏很大</b>（振幅 {v}）：张力够，但大起大落之间要有叙事理由，别让观众坐过山车。",
+    "adv.mixed":"<b>这是「混合」型</b>：观众可能又爱又恨、分成两派。想让舆论走向可控，结尾落点尤其关键。",
+    "adv.stablePos":"整体情绪比较平稳：适合做安利 / 推荐向内容。",
+    "adv.stableNeg":"整体情绪比较平稳：偏吐槽向，适合踩雷 / 整活内容。",
+    "adv.stableNeu":"整体情绪比较平稳：偏中性记录向，适合日常 Vlog。",
+    "adv.intHigh":"<b>强度 {n}/5</b>：情绪很浓，适合高能剪辑节奏；注意别让观众疲劳。",
+    "mark.low":"低谷", "mark.turn":"转折", "mark.end":"落点",
+    "sub.stance":"四分类氛围", "sub.mixed":"混合 · {t}",
+    "empty.trace":"轨迹数据缺失", "empty.comment":"该样本暂无评论区标注",
+    "lang.zh":"中文", "lang.en":"EN",
+    "about.title":"关于「点映厅 Preview Room」"
+  },
+  en: {
+    "nav.try":"Try it", "nav.cases":"Cases", "nav.about":"About",
+    "hero.h1":"Before you post, <em>take a seat in the audience</em>",
+    "hero.p":"Upload the clip you just cut (8 frames are extracted in your browser; the video is not uploaded) and get an audience-reaction preview in ~30 seconds: overall stance, emotion intensity, an 8-point emotion trace, and concrete things to change.",
+    "steps.1":"Drop a video or open a case", "steps.2":"8 frames, extracted locally", "steps.3":"Stance + trace + advice", "steps.4":"Tell us if it felt right",
+    "try.h2":"Upload my video",
+    "try.sub":"mp4 / mov / webm. Frames are extracted locally — the file never uploads. No video? Scroll to Cases to play with 20 real samples.",
+    "try.link":"No video? Scroll down to Cases — 20 real samples are ready to play with.",
+    "drop.big":"Drop a video here, or click to choose a file",
+    "drop.hint":"15 s – 3 min clips work best · everything runs in your browser",
+    "btn.check":"Run preview", "u.ready":"8 frames ready — run the preview",
+    "u.extracting":"Extracting frames…", "u.live":"Asking the cloud for live inference… (~10–40 s)",
+    "u.liveDone":"Live inference done (cloud MLLM)", "u.match":"Matching the closest sample…",
+    "u.frames":"{n} frames ready — run the preview",
+    "err.video":"Please choose a video file (mp4 / mov / webm)",
+    "err.read":"This video format cannot be read in the browser (try mp4)",
+    "cases.h2":"Cases: guess first, then see what AI and humans say",
+    "cases.sub":"20 real samples (7 games, from a hand-labeled test set, anonymized). Guess the stance and intensity first, then reveal human labels, the cloud LLM and the local model.",
+    "cases.n":"real samples", "cases.games":"games", "cases.models":"AI views", "cases.fb":"my feedback",
+    "report.h2":"Preview report", "report.media":"Source preview (click any frame to zoom)",
+    "report.first":"Audience first reaction", "report.intensity":"Emotion intensity",
+    "report.trace":"8-point emotion trace", "report.advice":"What to change (auto-generated)",
+    "report.crowd":"Audience (comment section)",
+    "legend.clip":"this clip", "legend.avg":"game average",
+    "legend.human":"Human label", "legend.a3":"Cloud A3 (deepseek prompt ladder)", "legend.b1":"Local B1 (4B QLoRA)", "legend.notrace":" (no trace)",
+    "fb.h4":"Does this preview feel right?", "fb.hint":"Your feedback feeds the next version (judgement and advice rules adapt to it).",
+    "fb.yes":"Yes, matches my read", "fb.partial":"Partly — some details off", "fb.no":"No, it got it backwards",
+    "fb.ph":"Which advice helped or missed? What did it get wrong? (optional)",
+    "fb.submit":"Submit feedback", "fb.thx":"Saved — thank you! This helps us improve.",
+    "myfb.h2":"My feedback", "myfb.sub":"Stored in your browser only; export to CSV. No personal data.",
+    "myfb.empty":"No feedback yet — run a preview or a case, then submit.",
+    "myfb.export":"Export CSV", "myfb.copy":"Copy feedback", "myfb.clear":"Clear",
+    "foot.1":"Samples and judgements from offline evaluation of a course project · static front-end · no video upload",
+    "foot.repo":"GitHub repository Gameclip-SNA",
+    "foot.2":"Models: cloud deepseek prompt ladder R3 · local Qwen3-VL-4B + QLoRA",
+    "quiz.h":"① What is the stance of this clip?", "quiz.sub":"Go with your gut",
+    "quiz.int":"Intensity", "quiz.optional":"(optional)", "quiz.reveal":"② Reveal AI and human labels",
+    "stance.positive":"Positive", "stance.positive.sub":"hype / recommendation",
+    "stance.neutral":"Neutral", "stance.neutral.sub":"informational, low emotion",
+    "stance.negative":"Negative", "stance.negative.sub":"rant / anger / disappointment",
+    "stance.mixed":"Mixed", "stance.mixed.sub":"love-hate / reversal",
+    "reveal.h":"② Reveal", "reveal.sub":"Human label vs cloud LLM vs local model",
+    "vfb.h4":"③ Does AI match your read?",
+    "vfb.hint":"Your feedback helps improve labels and prompts — this is co-annotation, not just a rating.",
+    "vfb.yes":"Fully agree", "vfb.partial":"Partly agree", "vfb.no":"Disagree",
+    "vfb.ph":"Where does it differ? Anything you would add? (optional)",
+    "vfb.submit":"Submit feedback", "vfb.next":"Next clip",
+    "cmp.who":"View", "cmp.stance":"Stance", "cmp.int":"Intensity", "cmp.match":"Matches human",
+    "cmp.you":"You", "cmp.human":"Human label", "cmp.a3":"Cloud A3 · deepseek ladder", "cmp.b1":"Local B1 · 4B QLoRA",
+    "cmp.agreeYou":"✓ matches human", "cmp.disagreeYou":"differs",
+    "ev.human":"Human rationale", "ev.a3":"Cloud A3 rationale", "ev.b1":"Local B1 rationale", "ev.none":"(not given)",
+    "cmt.human":"Real comment-section mood (human labels · {n} comments)", "cmt.b1":"Comment mood (local B1 prediction)",
+    "cmt.themes":"Keywords: ",
+    "one.positive":"Audiences will likely spread the hype — comments mostly recommend or praise it.",
+    "one.negative":"Audiences will likely push back — make sure that is the effect you want.",
+    "one.neutral":"Audiences mostly watch, joke or take it literally — no strong emotion; the content has to carry it.",
+    "one.mixed":"Audiences may split into two camps, loving and hating it — this kind of clip can blow up, or start a fight.",
+    "one.intHigh":" Intensity {n}/5: very strong emotion; the edit can push harder.",
+    "one.intLow":" Intensity {n}/5: fairly flat; keep people from swiping away.",
+    "one.intMid":" Intensity {n}/5: well paced.",
+    "summary.label":"What's in the clip: ", "reaction.label":"Audience reaction: ",
+    "at.label":"Round-2 reference codes (AI pre-filled, not human-confirmed): ",
+    "live.note":"Live model output is shown in the original Chinese.",
+    "live.banner":"Live mode: your 8 frames were sent to the cloud MLLM (the video file never leaves the browser). Below is the preview for this clip.",
+    "demo.banner":"Demo mode: live cloud inference is unavailable. Your clip ({f} frames ready in-browser) visually matched sample <b>#{n} · {g}</b> (similarity {s}); the report below shows that sample's structure.",
+    "rsub.sample":"Sample #{n} · {g} · {d}s · {f} frames",
+    "rsub.live":"Your clip · live inference · {f} frames",
+    "banner.ok":"Demo mode: matched the closest official sample",
+    "banner.fail":"Live inference unavailable: {e} — fell back to demo mode",
+    "toast.sampleFail":"Failed to load samples: ", "toast.nofb":"No feedback yet", "toast.copied":"Copied to clipboard",
+    "toast.copyFail":"Copy failed — use Export CSV", "toast.exported":"Exported {n} feedback items",
+    "toast.fbDone":"Saved — thank you!", "toast.cleared":"Cleared", "toast.confirmClear":"Clear all feedback stored in this browser?",
+    "toast.demo":"Demo mode: matched the closest official sample",
+    "mixed.pos_to_neg":"positive → negative", "mixed.neg_to_pos":"negative → positive", "mixed.interleaved":"interleaved", "mixed.coexist":"coexisting",
+    "misc.frames":"{n} frames", "misc.sec":"{d}s",
+    "adv.missing":"Trace data missing; no advice generated.",
+    "adv.startCold":"<b>Cold start</b>: first two frames average {v}; viewers may swipe within 3 s. Move your strongest frame or a hook subtitle to the very front.",
+    "adv.startFlat":"<b>Flat start</b>: first two frames average {v}; not gripping enough. Add a hook (highlight / suspense subtitle / contrast music) up front.",
+    "adv.turn":"<b>Frame {i} is the emotional turn</b> (Δ{d}): the mood jumps here — add a transition (BGM cut, caption, shot change) or it will feel abrupt.",
+    "adv.low":"<b>Frame {i} is the low point</b> ({v}): check whether it drags; if it is setup, trim 1–2 s.",
+    "adv.endNeg":"<b>Ends on a down note</b> (last two frames average {v}): the last feeling is heavy. Balance it in the caption/cover, or close with a twist or an easter egg.",
+    "adv.swing":"<b>Large emotional swing</b> (range {v}): the tension is there — make sure the ups and downs have a narrative reason.",
+    "adv.mixed":"<b>This is a 'mixed' clip</b>: audiences may love and hate it in two camps. The landing point matters most if you want the discussion to stay controlled.",
+    "adv.stablePos":"Overall steady: suits recommendation / hype content.",
+    "adv.stableNeg":"Overall steady: leans rant — suits takedown / joke content.",
+    "adv.stableNeu":"Overall steady: neutral and documentary — suits daily vlogs.",
+    "adv.intHigh":"<b>Intensity {n}/5</b>: very strong — suits high-energy editing; watch audience fatigue.",
+    "mark.low":"Low", "mark.turn":"Turn", "mark.end":"End",
+    "sub.stance":"4-class stance", "sub.mixed":"mixed · {t}",
+    "empty.trace":"Trace data missing", "empty.comment":"No comment-section labels for this sample",
+    "lang.zh":"中文", "lang.en":"EN",
+    "about.title":"About Preview Room"
+  }
+};
+
+/* ================= state ================= */
+var S = [], EN = {}, lang = "zh", cur = null;
+var uploadFrames = [], uploadFile = null, uploadVideoUrl = "";
+var PROXY_URL = "https://gameclip-sna.chuzhaoyin0704.workers.dev";
+var quizStance = null, quizInt = null, agree = null, agree2 = null;
+var FB_KEY = "gcl_pr_fb_v1";
+var LANG_KEY = "gcl_pr_lang";
+var STANCE = {positive:"", neutral:"", negative:"", mixed:""};
+var MIXED = {pos_to_neg:"", neg_to_pos:"", interleaved:"", coexist:""};
+var COLORS = {positive:"var(--pos)", neutral:"var(--neu)", negative:"var(--neg)"};
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+function fmtDur(d){var sec=Math.max(1,Math.round(parseFloat(d)||0));if(sec<60)return sec+(lang==="en"?"s":" 秒");var m=Math.floor(sec/60),r=sec%60;if(lang==="en")return m+"m"+(r?r+"s":"");return m+" 分"+(r?r+" 秒":"");}function t(key, vars){
+  var s = (T[lang] && T[lang][key]) != null ? T[lang][key] : (T.zh[key] || key);
+  if (vars) Object.keys(vars).forEach(function(k){ s = s.split("{" + k + "}").join(vars[k]); });
+  return s;
+}
+function el(tag, cls, html){ var d = document.createElement(tag); if (cls) d.className = cls; if (html != null) d.innerHTML = html; return d; }
+function badge(st){ if (!st) return '<span class="badge none">—</span>'; return '<span class="badge ' + esc(st) + '">' + esc(t("stance." + st)) + '</span>'; }
+function pct(x){ return Math.round((x || 0) * 100) + "%"; }
+function avg(a){ var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return a.length ? s / a.length : 0; }
+
+/* localized view of a sample (EN overrides for text fields) */
+function loc(s){
+  if (!s) return s;
+  if (lang !== "en" || s.live) return s;
+  var e = EN[s.id];
+  if (!e) return s;
+  return {
+    id: s.id, game: e.game || s.game, title: e.title || s.title, dur: s.dur,
+    frames: s.frames, hist: s.hist, at: s.at,
+    gold: {
+      stance: (s.gold || {}).stance, intensity: (s.gold || {}).intensity, mixed_type: (s.gold || {}).mixed_type,
+      trace: (s.gold || {}).trace,
+      summary: e.summary || (s.gold || {}).summary || "",
+      reaction: e.reaction || (s.gold || {}).reaction || "",
+      evidence: e.evidence_human || (s.gold || {}).evidence || "",
+      comment: (s.gold || {}).comment ? {
+        dist: s.gold.comment.dist, n: s.gold.comment.n, dominant: s.gold.comment.dominant,
+        themes: e.themes_human || s.gold.comment.themes || []
+      } : null
+    },
+    a3: (s.a3 || {}).stance ? {
+      stance: s.a3.stance, intensity: s.a3.intensity, mixed_type: s.a3.mixed_type, trace: s.a3.trace,
+      evidence: e.evidence_a3 || s.a3.evidence || "",
+      comment: s.a3.comment ? { dist: s.a3.comment.dist, dominant: s.a3.comment.dominant, themes: e.themes_a3 || s.a3.comment.themes || [] } : null
+    } : null,
+    b1: (s.b1 || {}).stance ? {
+      stance: s.b1.stance, intensity: s.b1.intensity, mixed_type: s.b1.mixed_type, trace: s.b1.trace,
+      evidence: e.evidence_b1 || s.b1.evidence || "",
+      comment: s.b1.comment ? { dist: s.b1.comment.dist, dominant: s.b1.comment.dominant, themes: e.themes_b1 || s.b1.comment.themes || [] } : null
+    } : null,
+    _at: s.at ? {
+      a: s.at.a || [], t: s.at.t || [],
+      a_zh: e.a_names && e.a_names.length ? e.a_names : (s.at.a_zh || []),
+      t_zh: e.t_names && e.t_names.length ? e.t_names : (s.at.t_zh || []),
+      note: e.note || s.at.note || ""
+    } : null
+  };
+}
+
+/* ================= i18n apply ================= */
+function applyLang(l, rerender){
+  lang = l;
+  try { localStorage.setItem(LANG_KEY, l); } catch(e){}
+  document.documentElement.lang = (l === "en") ? "en" : "zh-CN";
+  document.querySelectorAll("#langSeg button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-lang") === l); });
+  document.querySelectorAll("[data-i18n]").forEach(function(n){ n.innerHTML = t(n.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-html]").forEach(function(n){ n.innerHTML = t(n.getAttribute("data-i18n-html")); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(n){ n.setAttribute("placeholder", t(n.getAttribute("data-i18n-ph"))); });
+  document.querySelectorAll("[data-lang-only]").forEach(function(n){ n.classList.toggle("hidden", n.getAttribute("data-lang-only") !== l); });
+  document.title = (l === "en") ? "Preview Room · See the audience before you post" : "点映厅 Preview Room · 发之前，先坐进观众席";
+  if (rerender !== false){ renderSamples(); renderFeedback(); }
+  // re-render live report if visible
+  if (cur && cur.live && !$("report").classList.contains("hidden")) renderLiveReport();
+  // re-render viewer reveal if open
+  if (cur && cur.viewerOpen && !$("revealBox").classList.contains("hidden")) showReveal(true);
+}
+
+/* ================= boot ================= */
+function boot(){
+  var qlang = null;
+  try { qlang = new URLSearchParams(location.search).get("lang"); } catch(e){}
+  if (qlang === "zh" || qlang === "en") lang = qlang;
+  else {
+    try { var saved = localStorage.getItem(LANG_KEY); if (saved === "zh" || saved === "en") lang = saved; else if ((navigator.language || "").indexOf("en") === 0) lang = "en"; } catch(e){}
+  }
+  document.querySelectorAll("#langSeg button").forEach(function(b){
+    b.addEventListener("click", function(){ applyLang(b.getAttribute("data-lang")); });
+  });
+  applyLang(lang, false);
+  var p1 = fetch("lens/samples.json", {cache:"no-store"}).then(function(r){ return r.json(); });
+  var p2 = fetch("lens/samples_en.json", {cache:"no-store"}).then(function(r){ return r.json(); }).catch(function(){ return {}; });
+  Promise.all([p1, p2]).then(function(res){
+    S = res[0] || []; EN = res[1] || {};
+    $("statN").textContent = S.length;
+    renderSamples(); renderFeedback();
+    if (cur && cur.live) renderLiveReport();
+  }).catch(function(e){
+    $("grid").innerHTML = '<div class="empty">' + esc(t("toast.sampleFail") + String(e && e.message || e)) + '</div>';
+  });
+}
+
+/* ================= sample grid ================= */
+function renderSamples(){
+  var box = $("grid"); if (!box) return;
+  box.innerHTML = "";
+  S.forEach(function(s, i){
+    var v = loc(s);
+    var c = el("div", "card-sample");
+    c.innerHTML = '<img loading="lazy" src="' + esc(s.frames[Math.min(3, s.frames.length - 1)]) + '" alt="">' +
+      '<span class="q">?</span><span class="lbl">#' + (i + 1) + '</span>' +
+      '<div class="meta"><div class="g">' + esc(v.game) + (v.dur ? ' · ' + esc(fmtDur(v.dur)) : "") + '</div>' +
+      '<div class="t">' + esc(v.title || "") + '</div></div>';
+    c.addEventListener("click", function(){ openSample(i); });
+    box.appendChild(c);
+  });
+}
+
+/* ================= upload / extract ================= */
+function extractFrames(file, cb, onErr){
+  var url = URL.createObjectURL(file);
+  var v = document.createElement("video");
+  v.preload = "auto"; v.muted = true; v.playsInline = true; v.src = url;
+  v.addEventListener("loadedmetadata", function(){
+    var dur = v.duration || 0;
+    var times = [];
+    for (var k = 0; k < 8; k++){ times.push(Math.max(0.02, Math.min(dur - 0.02, (dur - 0.04) * (k + 0.5) / 8))); }
+    var out = [], idx = 0;
+    var cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+    function next(){
+      if (idx >= times.length){ URL.revokeObjectURL(url); cb(out); return; }
+      v.currentTime = times[idx];
+      v.onseeked = function(){
+        try {
+          var w = v.videoWidth || 320, h = v.videoHeight || 180;
+          var W = Math.min(448, w), H = Math.max(1, Math.round(h * W / w));
+          cv.width = W; cv.height = H; ctx.drawImage(v, 0, 0, W, H);
+          out.push(cv.toDataURL("image/jpeg", 0.72));
+        } catch(e){}
+        idx++; setTimeout(next, 40);
+      };
+    }
+    next();
+  });
+  v.addEventListener("error", function(){ URL.revokeObjectURL(url); onErr && onErr(t("err.read")); });
+  v.load();
+}
+
+/* ================= hist + match ================= */
+function histFromDataURLs(urls, cb){
+  var acc = new Array(27).fill(0), done = 0, total = 0;
+  if (!urls.length){ cb(acc); return; }
+  urls.forEach(function(u){
+    var im = new Image();
+    im.onload = function(){
+      var cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+      var W = 48, H = Math.max(1, Math.round(im.height * W / im.width));
+      cv.width = W; cv.height = H; ctx.drawImage(im, 0, 0, W, H);
+      var d;
+      try { d = ctx.getImageData(0, 0, W, H).data; } catch(e){ done++; finish(); return; }
+      for (var i = 0; i < d.length; i += 4){
+        acc[(d[i] >> 7) * 9 + (d[i+1] >> 7) * 3 + (d[i+2] >> 7)] += 1;
+        total++;
+      }
+      done++; finish();
+    };
+    im.onerror = function(){ done++; finish(); };
+    im.src = u;
+  });
+  function finish(){
+    if (done < urls.length) return;
+    cb(acc.map(function(v){ return total ? v / total : 0; }));
+  }
+}
+function cosine(a, b){
+  var d = 0, na = 0, nb = 0;
+  for (var i = 0; i < a.length; i++){ d += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
+  return (na && nb) ? d / Math.sqrt(na * nb) : 0;
+}
+function bestMatch(hist){
+  var best = null, bestSim = -1;
+  S.forEach(function(s){
+    if (!s.hist) return;
+    var sim = cosine(hist, s.hist);
+    if (sim > bestSim){ bestSim = sim; best = s; }
+  });
+  return {sample: best, sim: bestSim};
+}
+
+/* ================= upload interaction ================= */
+function handleFile(f){
+  if (!/^video\//.test(f.type) && !/\.(mp4|mov|webm|m4v)$/i.test(f.name)){ toast(t("err.video")); return; }
+  uploadFile = f;
+  if (uploadVideoUrl) URL.revokeObjectURL(uploadVideoUrl);
+  uploadVideoUrl = URL.createObjectURL(f);
+  $("ustatus").textContent = t("u.extracting");
+  extractFrames(f, function(frames){
+    uploadFrames = frames;
+    var strip = $("ustrip"); strip.innerHTML = "";
+    frames.forEach(function(u){ var im = el("img"); im.src = u; im.addEventListener("click", function(){ openLb(u); }); strip.appendChild(im); });
+    $("ufn").textContent = f.name + " · " + (f.size / 1048576).toFixed(1) + " MB";
+    $("work").classList.add("on");
+    $("ustatus").textContent = t("u.frames", {n: frames.length});
+    $("btnCheck").disabled = false;
+    $("report").classList.add("hidden");
+  }, function(err){ toast(err); $("ustatus").textContent = ""; });
+}
+function liveSample(pred, frames, videoUrl){
+  var tr = (pred && pred.trace) || [];
+  tr = tr.map(function(v){ return Math.max(-1, Math.min(1, Number(v) || 0)); });
+  return { id: "", live: true, game: "", frames: frames || [], videoUrl: videoUrl || "",
+    gold: { stance: pred && pred.stance, intensity: pred ? pred.intensity : null, mixed_type: pred && pred.mixed_type,
+            trace: tr.length ? tr : null, comment: (pred && pred.comment) || null,
+            reaction: (pred && pred.reaction) || "", summary: (pred && pred.summary) || "" } };
+}
+function fallbackDemo(){
+  $("ustatus").textContent = t("u.match");
+  histFromDataURLs(uploadFrames, function(hist){
+    var m = bestMatch(hist);
+    if (!m.sample){ toast(t("toast.sampleFail")); return; }
+    showLiveReport(m.sample, {upload:true, demo:true, sim: m.sim, frames: uploadFrames, videoUrl: uploadVideoUrl});
+    toast(t("toast.demo"));
+  });
+}
+function runPreview(){
+  if (!uploadFrames.length) return;
+  if (!PROXY_URL){ fallbackDemo(); return; }
+  $("ustatus").textContent = t("u.live");
+  $("btnCheck").disabled = true;
+  fetch(PROXY_URL.replace(/\/$/, "") + "/api/predict", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ frames: uploadFrames, meta: { game: "", desc: "", duration: (uploadFile && uploadFile.name) || "" } })
+  }).then(function(r){ return r.json(); }).then(function(j){
+    if (!j || !j.ok) throw new Error((j && j.error) || "inference failed");
+    var smp = liveSample(j.prediction, uploadFrames, uploadVideoUrl);
+    showLiveReport(smp, {upload:true, live:true, frames: uploadFrames, videoUrl: uploadVideoUrl});
+    $("ustatus").textContent = t("u.liveDone");
+  }).catch(function(e){
+    toast(t("banner.fail", {e: (e && e.message || e)}));
+    fallbackDemo();
+  }).then(function(){ $("btnCheck").disabled = false; });
+}
+
+/* ================= live report ================= */
+function showLiveReport(s, opts){
+  cur = {sample: s, live: true, opts: opts || {}};
+  agree = null;
+  $("report").classList.remove("hidden");
+  renderReportMedia(s, opts);
+  renderLiveReport();
+  $("report").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function renderReportMedia(s, opts){
+  var vid = $("rVid"), fbox = $("rFrames");
+  fbox.innerHTML = "";
+  var vidSrc = (opts && opts.videoUrl) ? opts.videoUrl : (s && s.id ? "lens/videos/" + s.id + ".mp4" : "");
+  if (vidSrc){
+    vid.style.display = "block";
+    vid.onerror = function(){ vid.style.display = "none"; };
+    vid.src = vidSrc;
+    if (s.frames && s.frames.length) vid.poster = s.frames[0];
+  } else { vid.style.display = "none"; vid.removeAttribute("src"); }
+  var fr = (opts && opts.frames && opts.frames.length) ? opts.frames : ((s && s.frames) || []);
+  fr.forEach(function(src){
+    var im = el("img"); im.src = src; im.loading = "lazy"; im.alt = "";
+    im.addEventListener("click", function(){ openLb(src); });
+    fbox.appendChild(im);
+  });
+}
+
+/* render (or re-render, e.g. after language switch) the whole inline report */
+function renderLiveReport(){
+  if (!cur || !cur.live) return;
+  var opts = cur.opts || {};
+  var s = (opts.live || opts.upload) ? loc(cur.sample) : loc(cur.sample);
+  var g = s.gold || {};
+  // banner + subtitle (language dependent)
+  var b = $("banner"); b.classList.add("on");
+  if (opts.live){
+    b.innerHTML = t("live.banner");
+    $("rsub").textContent = t("rsub.live", {f: (s.frames || []).length || 8});
+  } else {
+    var n = S.indexOf(cur.sample) + 1;
+    b.innerHTML = t("demo.banner", {n: n, f: (uploadFrames || []).length, g: esc(s.game || ""), s: Math.round((opts.sim || 0) * 100)});
+    $("rsub").textContent = t("rsub.sample", {n: n, g: s.game || "", d: s.dur ? fmtDur(s.dur) : "", f: (s.frames || []).length});
+  }
+  $("rStance").innerHTML = badge(g.stance);
+  $("rStanceSub").innerHTML = (g.stance === "mixed" && g.mixed_type) ? esc(t("sub.mixed", {t: t("mixed." + g.mixed_type)})) : t("sub.stance");
+  var ints = $("rInt"); ints.innerHTML = "";
+  for (var k = 1; k <= 5; k++){ var i = el("i"); if (g.intensity != null && k <= g.intensity) i.className = "on"; ints.appendChild(i); }
+  var h = "";
+  if (g.summary) h += '<div class="kv" style="margin-bottom:8px">' + t("summary.label") + '<span style="color:#cfe0ff">' + esc(g.summary) + '</span></div>';
+  h += '<div>' + (g.reaction ? t("reaction.label") + esc(g.reaction) : oneLiner(g.stance, g.intensity)) + '</div>';
+  if (s.live && lang === "en") h += '<div class="note">' + t("live.note") + '</div>';
+  var at = s._at || s.at;
+  if (!s.live && at && at.a && at.a.length){
+    var aTxt = at.a.map(function(c, idx){ return c + (at.a_zh && at.a_zh[idx] ? " " + at.a_zh[idx] : ""); }).join(" · ");
+    var tTxt = (at.t || []).map(function(c, idx){ return c + (at.t_zh && at.t_zh[idx] ? " " + at.t_zh[idx] : ""); }).join(" · ");
+    h += '<div class="kv" style="margin-top:8px;color:#8b9bb4;font-size:11.5px">' + t("at.label") + esc(aTxt) + (tTxt ? " ／ " + esc(tTxt) : "") + '</div>';
+  }
+  $("rOne").innerHTML = h;
+  $("rChart").innerHTML = traceSvg(g.trace, gameAvgTrace(s.game), lang);
+  $("rAdv").innerHTML = advice(g.trace, g.stance, g.intensity, lang).map(function(x, idx){ return '<li><span class="n">' + (idx + 1) + '</span><div>' + x + '</div></li>'; }).join("");
+  if (g.comment && g.comment.dist){
+    $("rCmt").innerHTML = barsHTML(g.comment.dist);
+    $("rThemes").textContent = (g.comment.themes && g.comment.themes.length) ? (t("cmt.themes") + g.comment.themes.join(" · ")) : "";
+  } else {
+    $("rCmt").innerHTML = '<div class="empty">' + t("empty.comment") + '</div>';
+    $("rThemes").textContent = "";
+  }
+}
+
+/* ================= helpers: one-liner / avg / svg / advice / bars ================= */
+function oneLiner(st, inten){
+  var base = t("one." + st) || "";
+  if (inten != null && st !== "mixed"){
+    base += t(inten >= 4 ? "one.intHigh" : inten <= 2 ? "one.intLow" : "one.intMid", {n: inten});
+  }
+  return esc(base);
+}
+function gameAvgTrace(game){
+  var outs = S.filter(function(x){ return x.game === game && x.gold && x.gold.trace && x.gold.trace.length === 8; });
+  if (outs.length < 2) return null;
+  var acc = [0,0,0,0,0,0,0,0];
+  outs.forEach(function(x){ x.gold.trace.forEach(function(v, i){ acc[i] += v; }); });
+  return acc.map(function(v){ return v / outs.length; });
+}
+function traceSvg(tr, avgT, lg){
+  if (!tr || tr.length < 2) return '<div class="empty">' + t("empty.trace") + '</div>';
+  var W = 880, H = 210, PADL = 30, PADR = 12, PADT = 16, PADB = 24;
+  var x0 = PADL, x1 = W - PADR, y0 = PADT, y1 = H - PADB;
+  function X(i, n){ return x0 + (x1 - x0) * (n <= 1 ? 0.5 : i / (n - 1)); }
+  function Y(v){ return y0 + (y1 - y0) * (1 - (Math.max(-1, Math.min(1, v)) + 1) / 2); }
+  var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" style="display:block">';
+  out += '<rect x="' + x0 + '" y="' + Y(0) + '" width="' + (x1 - x0) + '" height="' + (Y(-1) - Y(0)) + '" fill="rgba(255,92,122,.07)"/>';
+  out += '<rect x="' + x0 + '" y="' + Y(1) + '" width="' + (x1 - x0) + '" height="' + (Y(0) - Y(1)) + '" fill="rgba(47,210,127,.07)"/>';
+  [-1, 0, 1].forEach(function(gv){
+    var yy = Y(gv);
+    out += '<line x1="' + x0 + '" y1="' + yy + '" x2="' + x1 + '" y2="' + yy + '" stroke="' + (gv === 0 ? "#3b5488" : "#243252") + '" stroke-width="1" stroke-dasharray="' + (gv === 0 ? "0" : "4 4") + '"/>';
+    out += '<text x="6" y="' + (yy + 4) + '" fill="#6a7897" font-size="11">' + (gv > 0 ? "+1" : gv === 0 ? "0" : "-1") + '</text>';
+  });
+  for (var i = 0; i < 8; i++){
+    out += '<text x="' + X(i, 8) + '" y="' + (H - 6) + '" fill="#6a7897" font-size="11" text-anchor="middle">' + (i + 1) + '</text>';
+  }
+  var pts = tr.map(function(v, idx){ return X(idx, tr.length) + "," + Y(v); }).join(" ");
+  out += '<polyline points="' + pts + '" fill="none" stroke="#ffc857" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+  if (avgT && avgT.length === 8){
+    var pa = avgT.map(function(v, idx){ return X(idx, 8) + "," + Y(v); }).join(" ");
+    out += '<polyline points="' + pa + '" fill="none" stroke="#5a6b90" stroke-width="2" stroke-dasharray="6 5"/>';
+  }
+  var minv = Math.min.apply(null, tr), minI = tr.indexOf(minv);
+  var dmax = 0, dIdx = 0;
+  for (var k = 1; k < tr.length; k++){ var d = Math.abs(tr[k] - tr[k - 1]); if (d > dmax){ dmax = d; dIdx = k; } }
+  function mark(i, color, label, dy){
+    var cx = X(i, tr.length), cy = Y(tr[i]);
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="4.5" fill="' + color + '"/>' +
+      '<rect x="' + (cx - 26) + '" y="' + (cy + (dy || -22)) + '" width="52" height="18" rx="5" fill="#0d1630" stroke="' + color + '" stroke-opacity=".55"/>' +
+      '<text x="' + cx + '" y="' + (cy + (dy || -22) + 13) + '" fill="' + color + '" font-size="11" text-anchor="middle">' + label + '</text>';
+  }
+  out += mark(minI, "#ff5c7a", t("mark.low"), 14);
+  if (dIdx > 0) out += mark(dIdx, "#5b8cff", t("mark.turn"), -24);
+  out += mark(tr.length - 1, "#ffc857", t("mark.end"), 14);
+  tr.forEach(function(v, idx){
+    if (idx === minI || idx === dIdx || idx === tr.length - 1) return;
+    out += '<circle cx="' + X(idx, tr.length) + '" cy="' + Y(v) + '" r="3.2" fill="rgba(255,200,87,.8)"/>';
+  });
+  out += '</svg>';
+  return out;
+}
+function advice(trace, st, inten, lg){
+  if (!trace || trace.length < 2) return [t("adv.missing")];
+  var out = [];
+  var first2 = avg(trace.slice(0, 2)), last2 = avg(trace.slice(-2));
+  var minv = Math.min.apply(null, trace), minI = trace.indexOf(minv);
+  var maxv = Math.max.apply(null, trace);
+  var dmax = 0, dIdx = 0;
+  for (var i = 1; i < trace.length; i++){ var d = Math.abs(trace[i] - trace[i - 1]); if (d > dmax){ dmax = d; dIdx = i; } }
+  if (first2 < -0.10) out.push(t("adv.startCold", {v: first2.toFixed(2)}));
+  else if (first2 < 0.15) out.push(t("adv.startFlat", {v: first2.toFixed(2)}));
+  if (dmax >= 0.25) out.push(t("adv.turn", {i: dIdx + 1, d: dmax.toFixed(2)}));
+  if (minI > 0 && minI < trace.length - 1 && minv <= -0.15) out.push(t("adv.low", {i: minI + 1, v: minv.toFixed(2)}));
+  if (last2 <= -0.10) out.push(t("adv.endNeg", {v: last2.toFixed(2)}));
+  if (maxv - minv >= 1.0) out.push(t("adv.swing", {v: (maxv - minv).toFixed(2)}));
+  if (st === "mixed") out.push(t("adv.mixed"));
+  if (out.length < 3){
+    out.push(avg(trace) > 0.15 ? t("adv.stablePos") : avg(trace) < -0.15 ? t("adv.stableNeg") : t("adv.stableNeu"));
+  }
+  if (inten != null && inten >= 4) out.push(t("adv.intHigh", {n: inten}));
+  return out.slice(0, 4);
+}
+function barsHTML(dist){
+  var s = "";
+  ["positive", "neutral", "negative"].forEach(function(k){
+    var v = dist[k] == null ? 0 : dist[k];
+    s += '<div class="bar"><div class="lab"><span>' + t("stance." + k) + '</span><span>' + pct(v) + '</span></div><div class="tr"><div class="fl" style="width:' + Math.round(v * 100) + '%;background:' + COLORS[k] + '"></div></div></div>';
+  });
+  return s;
+}
+
+/* ================= case viewer ================= */
+function mkV(trace, color){
+  if (!trace || trace.length < 2) return "";
+  var W = 900, H = 210, PADL = 34, PADR = 14, PADT = 14, PADB = 26;
+  var x0 = PADL, x1 = W - PADR, y0 = PADT, y1 = H - PADB;
+  function X(i, n){ return x0 + (x1 - x0) * (n <= 1 ? 0.5 : i / (n - 1)); }
+  function Y(v){ return y0 + (y1 - y0) * (1 - (Math.max(-1, Math.min(1, v)) + 1) / 2); }
+  var s2 = '<polyline points="' + trace.map(function(v, idx){ return X(idx, trace.length) + "," + Y(v); }).join(" ") + '" fill="none" stroke="' + color + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+  trace.forEach(function(v, idx){ s2 += '<circle cx="' + X(idx, trace.length) + '" cy="' + Y(v) + '" r="3.6" fill="' + color + '"/>'; });
+  return s2;
+}
+function traceSvg3(s){
+  var W = 900, H = 210, PADL = 34, PADR = 14, PADT = 14, PADB = 26;
+  var x0 = PADL, x1 = W - PADR, y0 = PADT, y1 = H - PADB;
+  function X(i, n){ return x0 + (x1 - x0) * (n <= 1 ? 0.5 : i / (n - 1)); }
+  function Y(v){ return y0 + (y1 - y0) * (1 - (Math.max(-1, Math.min(1, v)) + 1) / 2); }
+  var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" style="display:block">';
+  [-1, 0, 1].forEach(function(gv){
+    var yy = Y(gv);
+    out += '<line x1="' + x0 + '" y1="' + yy + '" x2="' + x1 + '" y2="' + yy + '" stroke="' + (gv === 0 ? "#3b5488" : "#243252") + '" stroke-width="1" stroke-dasharray="' + (gv === 0 ? "0" : "4 4") + '"/>';
+    out += '<text x="6" y="' + (yy + 4) + '" fill="#6c7a9a" font-size="11">' + (gv > 0 ? "+1" : gv === 0 ? "0" : "-1") + '</text>';
+  });
+  for (var i = 1; i <= 8; i++){ out += '<text x="' + X(i - 1, 8) + '" y="' + (H - 8) + '" fill="#6c7a9a" font-size="11" text-anchor="middle">' + i + '</text>'; }
+  var v = loc(s);
+  out += mkV((v.gold || {}).trace, "#ffc857") + mkV((v.a3 || {}).trace, "#5b8cff") + mkV((v.b1 || {}).trace, "#2fd27f");
+  out += '</svg>';
+  return out;
+}
+function openSample(i){
+  cur = {idx: i, viewerOpen: true};
+  var s = S[i], v = loc(s);
+  quizStance = null; quizInt = null; agree2 = null;
+  $("vgame").textContent = v.game || "";
+  $("vtitle").textContent = v.title || ("#" + (i + 1));
+  $("vdur").textContent = v.dur ? fmtDur(v.dur) : "";
+  var strip = $("strip"); strip.innerHTML = "";
+  s.frames.forEach(function(f){ var im = el("img"); im.src = f; im.loading = "lazy"; im.addEventListener("click", function(){ openLb(f); }); strip.appendChild(im); });
+  document.querySelectorAll("#sbtns .sbtn").forEach(function(b){ b.classList.remove("on"); });
+  document.querySelectorAll("#ints .ibtn").forEach(function(b){ b.classList.remove("on"); });
+  $("btnReveal").disabled = true;
+  $("quizBox").classList.remove("hidden");
+  $("revealBox").classList.add("hidden");
+  $("reason2").value = "";
+  document.querySelectorAll("#agreeOpts .opt").forEach(function(b){ b.classList.remove("on"); });
+  $("btnFb2").disabled = true;
+  $("viewer").classList.remove("hidden");
+  $("viewer").scrollTop = 0;
+  document.body.style.overflow = "hidden";
+}
+function closeViewer(){
+  $("viewer").classList.add("hidden");
+  if (cur) cur.viewerOpen = false;
+  document.body.style.overflow = "";
+}
+function showReveal(keep){
+  var s = S[cur.idx]; if (!s) return;
+  var v = loc(s);
+  $("quizBox").classList.add("hidden");
+  $("revealBox").classList.remove("hidden");
+  var gold = v.gold || {}, a3 = v.a3 || {}, b1 = v.b1 || {};
+  var rows = [];
+  rows.push([t("cmp.you"), quizStance, quizInt, true]);
+  rows.push([t("cmp.human"), gold.stance, gold.intensity, false]);
+  if (a3.stance) rows.push([t("cmp.a3"), a3.stance, a3.intensity, false]);
+  if (b1.stance) rows.push([t("cmp.b1"), b1.stance, b1.intensity, false]);
+  var html = '<tr><th>' + t("cmp.who") + '</th><th>' + t("cmp.stance") + '</th><th>' + t("cmp.int") + '</th><th>' + t("cmp.match") + '</th></tr>';
+  rows.forEach(function(r){
+    var isMe = r[3];
+    var okMark = isMe ? (r[1] === gold.stance ? '<span class="ok">' + t("cmp.agreeYou") + '</span>' : '<span class="bad">' + t("cmp.disagreeYou") + '</span>')
+                      : (r[1] === gold.stance ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>');
+    var mt = "";
+    if (r[1] === "mixed"){
+      var mtp = isMe ? null : (r[0] === t("cmp.human") ? gold.mixed_type : (r[0] === t("cmp.a3") ? a3.mixed_type : b1.mixed_type));
+      if (mtp) mt = ' <small style="color:var(--dim2)">' + esc(t("mixed." + mtp)) + '</small>';
+    }
+    html += '<tr' + (isMe ? ' class="me"' : '') + '><td class="who">' + esc(r[0]) + '</td><td>' + badge(r[1]) + mt + '</td><td>' +
+      (r[2] == null ? '<span style="color:var(--dim2)">—</span>' : '<b>' + esc(r[2]) + '</b>/5') + '</td><td>' + okMark + '</td></tr>';
+  });
+  $("cmp").innerHTML = html;
+
+  // first reaction + advice + chart
+  var cardOne = $("vOne");
+  var h = "";
+  if (gold.summary) h += '<div class="kv" style="margin-bottom:8px">' + t("summary.label") + '<span style="color:#cfe0ff">' + esc(gold.summary) + '</span></div>';
+  h += '<div>' + (gold.reaction ? t("reaction.label") + esc(gold.reaction) : oneLiner(gold.stance, gold.intensity)) + '</div>';
+  cardOne.innerHTML = h;
+  $("vChart").innerHTML = traceSvg3(s);
+  // legend only lists series that actually have a trace
+  var lg2 = [];
+  lg2.push('<span><i style="background:var(--gold)"></i>' + t("legend.human") + '</span>');
+  lg2.push(a3.trace ? '<span><i style="background:var(--blue)"></i>' + t("legend.a3") + '</span>'
+                    : '<span style="opacity:.42"><i style="background:var(--blue)"></i>' + t("legend.a3") + t("legend.notrace") + '</span>');
+  lg2.push(b1.trace ? '<span><i style="background:var(--green)"></i>' + t("legend.b1") + '</span>'
+                    : '<span style="opacity:.42"><i style="background:var(--green)"></i>' + t("legend.b1") + t("legend.notrace") + '</span>');
+  $("vLgd").innerHTML = lg2.join("");
+  $("vAdv").innerHTML = advice(gold.trace, gold.stance, gold.intensity, lang).map(function(x, i){ return '<li><span class="n">' + (i + 1) + '</span><div>' + x + '</div></li>'; }).join("");
+
+  // evidence
+  var ev = "";
+  function evRow(who, txt){ return '<div class="row"><div class="who">' + esc(who) + '</div><div>' + esc(txt || t("ev.none")) + '</div></div>'; }
+  ev += evRow(t("ev.human"), gold.evidence);
+  if (a3.stance) ev += evRow(t("ev.a3"), a3.evidence);
+  if (b1.stance) ev += evRow(t("ev.b1"), b1.evidence);
+  $("ev").innerHTML = ev;
+
+  // comments
+  var cm = "", has = false;
+  if (gold.comment && gold.comment.dist){
+    has = true;
+    cm += '<div style="font-size:13px;color:var(--dim)">' + t("cmt.human", {n: gold.comment.n || 0}) + '</div>' + barsHTML(gold.comment.dist);
+    if (gold.comment.themes && gold.comment.themes.length) cm += '<div style="font-size:12px;color:var(--dim2);margin-top:8px">' + t("cmt.themes") + gold.comment.themes.map(esc).join(" · ") + '</div>';
+  } else if (b1.comment && b1.comment.dist){
+    has = true;
+    cm += '<div style="font-size:13px;color:var(--dim)">' + t("cmt.b1") + '</div>' + barsHTML(b1.comment.dist);
+  }
+  $("cmt").innerHTML = has ? cm : "";
+  $("cmt").style.display = has ? "" : "none";
+  // keep the reveal heading in view instead of wherever the button click scrolled to
+  try {
+    var vp = $("viewer");
+    var top = $("revealBox").getBoundingClientRect().top - vp.getBoundingClientRect().top + vp.scrollTop - 16;
+    vp.scrollTop = Math.max(0, top);
+  } catch(e){}
+}
+
+/* ================= choose opts (quiz) ================= */
+document.querySelectorAll("#sbtns .sbtn").forEach(function(b){
+  b.addEventListener("click", function(){
+    quizStance = b.getAttribute("data-s");
+    document.querySelectorAll("#sbtns .sbtn").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+    $("btnReveal").disabled = false;
+  });
+});
+document.querySelectorAll("#ints .ibtn").forEach(function(b){
+  b.addEventListener("click", function(){
+    quizInt = parseInt(b.getAttribute("data-i"), 10);
+    document.querySelectorAll("#ints .ibtn").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+  });
+});
+document.querySelectorAll("#agreeOpts .opt").forEach(function(b){
+  b.addEventListener("click", function(){
+    agree2 = b.getAttribute("data-a");
+    document.querySelectorAll("#agreeOpts .opt").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+    $("btnFb2").disabled = false;
+  });
+});
+document.querySelectorAll("#opts .opt").forEach(function(b){
+  b.addEventListener("click", function(){
+    agree = b.getAttribute("data-a");
+    document.querySelectorAll("#opts .opt").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+    $("btnFb").disabled = false;
+  });
+});
+
+/* ================= feedback ================= */
+function loadFB(){ try { return JSON.parse(localStorage.getItem(FB_KEY) || "[]"); } catch(e){ return []; } }
+function saveFB(a){ try { localStorage.setItem(FB_KEY, JSON.stringify(a)); } catch(e){} }
+function renderFeedback(){
+  var arr = loadFB();
+  var n = $("statFb"); if (n) n.textContent = arr.length;
+  var box = $("fbList"); if (!box) return;
+  if (!arr.length){ box.innerHTML = '<div class="empty">' + t("myfb.empty") + '</div>'; return; }
+  box.innerHTML = "";
+  arr.slice().reverse().forEach(function(f){
+    var d = el("div", "fbl");
+    var idx = S.findIndex(function(x){ return x.id === f.sid; });
+    var gameName = (EN[f.sid] && EN[f.sid].game) || f.game || "";
+    var label = f.type === "case"
+      ? ("#" + (idx + 1) + " · " + esc(gameName) + " · " + esc(t("stance." + f.guess) || t("cmp.you")) + " · " + esc(f.agree))
+      : (esc(f.src) + " · " + esc(f.agree));
+    d.innerHTML = '<span class="tag">' + badge(f.stance) + '</span><span class="rs">' + label + (f.reason ? ' · “' + esc(f.reason) + '”' : '') + '</span>';
+    box.appendChild(d);
+  });
+}
+function exportCSV(){
+  var arr = loadFB();
+  if (!arr.length){ toast(t("toast.nofb")); return; }
+  var hdr = ["time","type","source","sample_id","game","stance","guess","agree","reason"], lines = [hdr.join(",")];
+  arr.forEach(function(f){
+    lines.push([f.t, f.type, f.src, f.sid, f.game, f.stance, f.guess, f.agree, f.reason].map(function(x){ return '"' + String(x == null ? "" : x).replace(/"/g, '""') + '"'; }).join(","));
+  });
+  var blob = new Blob(["\ufeff" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "preview-room-feedback.csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toast(t("toast.exported", {n: arr.length}));
+}
+function copyFB(){
+  var arr = loadFB();
+  if (!arr.length){ toast(t("toast.nofb")); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(JSON.stringify(arr, null, 2)).then(function(){ toast(t("toast.copied")); }, function(){ toast(t("toast.copyFail")); });
+  } else { toast(t("toast.copyFail")); }
+}
+function toast(msg){ var n = $("toast"); n.textContent = msg; n.classList.add("on"); clearTimeout(toast._h); toast._h = setTimeout(function(){ n.classList.remove("on"); }, 2400); }
+function openLb(src){ $("lbImg").src = src; $("lb").classList.add("on"); }
+
+/* ================= events ================= */
+$("drop").addEventListener("click", function(){ $("file").click(); });
+$("file").addEventListener("change", function(){ if ($("file").files[0]) handleFile($("file").files[0]); });
+$("drop").addEventListener("dragover", function(e){ e.preventDefault(); $("drop").classList.add("over"); });
+$("drop").addEventListener("dragleave", function(){ $("drop").classList.remove("over"); });
+$("drop").addEventListener("drop", function(e){
+  e.preventDefault(); $("drop").classList.remove("over");
+  if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+$("btnCheck").addEventListener("click", runPreview);
+$("btnReveal").addEventListener("click", function(){ showReveal(false); });
+$("btnNext").addEventListener("click", function(){
+  closeViewer();
+  var n = S.length;
+  openSample((cur.idx + 1 + Math.floor(Math.random() * (n - 1))) % n);
+});
+$("vclose").addEventListener("click", closeViewer);
+$("viewer").addEventListener("click", function(e){ if (e.target === $("viewer")) closeViewer(); });
+$("btnFb").addEventListener("click", function(){
+  if (!cur || !agree) return;
+  var s = cur.sample, arr = loadFB();
+  var src = (cur.opts && cur.opts.upload) ? (t("cmp.you") + " upload → #" + (S.indexOf(s) + 1)) : ("#" + (S.indexOf(s) + 1) + " · " + (s.game || ""));
+  arr.push({ t: new Date().toISOString(), type: "preview", src: src, sid: s.id || "", game: s.game || "", stance: (s.gold || {}).stance, guess: "", agree: agree, reason: $("reason").value.trim().slice(0, 300) });
+  saveFB(arr); renderFeedback();
+  $("thx").classList.add("on"); $("btnFb").disabled = true; toast(t("toast.fbDone"));
+  setTimeout(function(){ $("thx").classList.remove("on"); }, 4000);
+});
+$("btnFb2").addEventListener("click", function(){
+  if (!cur || !agree2) return;
+  var s = S[cur.idx], arr = loadFB();
+  arr.push({ t: new Date().toISOString(), type: "case", src: "#" + (cur.idx + 1) + " · " + (s.game || ""), sid: s.id, game: s.game,
+    stance: (s.gold || {}).stance, guess: quizStance || "", agree: agree2, reason: $("reason2").value.trim().slice(0, 300) });
+  saveFB(arr); renderFeedback();
+  toast(t("toast.fbDone")); $("btnFb2").disabled = true;
+});
+$("btnExport").addEventListener("click", exportCSV);
+$("btnCopy").addEventListener("click", copyFB);
+$("btnClear").addEventListener("click", function(){
+  if (!confirm(t("toast.confirmClear"))) return;
+  saveFB([]); renderFeedback(); toast(t("toast.cleared"));
+});
+$("btnAbout").addEventListener("click", function(){ $("about").classList.remove("hidden"); });
+$("mclose").addEventListener("click", function(){ $("about").classList.add("hidden"); });
+$("about").addEventListener("click", function(e){ if (e.target === $("about")) $("about").classList.add("hidden"); });
+$("lb").addEventListener("click", function(){ $("lb").classList.remove("on"); });
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape"){ $("about").classList.add("hidden"); closeViewer(); $("lb").classList.remove("on"); }
+});
+
+boot();
+</script>
+</body>
+</html>
