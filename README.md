@@ -91,7 +91,7 @@ The negative class is only 8.0% of target-train (84/1,049) and 9.9% of target-te
 | claude-opus-5-5 (m)† | 178 | 0.5562 | 0.4997 | 0.381 | 0.522 | 0.611 |
 | minimax-m4† | 224 | 0.4375 | 0.3802 | 0.255 | 0.520 | 0.391 |
 
-† Endpoint-limited rows: `gemini-4-neon` returned empty content on 12 of 232 requests, `minimax-m4` on 8, `claude-opus-5-5` on 54; their rows are computed on valid predictions only (n shown; scoring empties as errors gives 0.4569 / 0.4224 / 0.4267). (m) = served through a second gateway under the same prompt with larger output budgets. The six fully covered rows (n = 232) are the only fair cross-model reading; `gemini-4-argon` (109/232 empty) is not reported. Only GLM-5.3-Flash exceeds the A0 anchor, and no cloud system approaches A3 (0.6681 in-sample; 0.5733 clean dev).
+† Endpoint-limited rows: `gemini-4-neon` returned empty content on 12 of 232 requests, `minimax-m4` on 8, `claude-opus-5-5` on 54; their rows are computed on valid predictions only (n shown; scoring empties as errors gives 0.4569 / 0.4224 / 0.4267). (m) = served through a second gateway under the same prompt with larger output budgets. The six fully covered rows (n = 232) are the only fair cross-model reading. Only GLM-5.3-Flash exceeds the A0 anchor, and no cloud system approaches A3 (0.6681 in-sample; 0.5733 clean dev).
 
 ### 3.3 Task B comment reaction (paper Table 4 — negative result)
 
