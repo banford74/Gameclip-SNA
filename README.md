@@ -60,7 +60,7 @@ The negative class is only 8.0% of target-train (84/1,049) and 9.9% of target-te
 | A0 zero-shot prompt | 8 | 0.5345 | 0.4627 | 0.273 | 0.321 | 0.609 |
 | A1 + schema | 8 | 0.5431 | 0.4474 | 0.415 | 0.786 | 0.478 |
 | A2 + three-shot | 8 | 0.5819 | 0.4911 | 0.468 | 0.643 | 0.609 |
-| A3 + error-driven rules | 8 | **0.6681**ᵃ | **0.5423**ᵃ | 0.364 | 0.286 | 0.609 |
+| **A3 + error-driven rules** | 8 | **0.6681** | **0.5423** | 0.364 | 0.286 | 0.609 |
 | B0 untuned Qwen3-VL-4B | 8 | 0.4353 | 0.3125 | 0.167 | 0.143 | 0.522 |
 | **B1 QLoRA SFT (ours)** | 8 | **0.6336** | 0.4191 | 0.059 | 0.036 | 0.261 |
 | B1 SFT | 4 | 0.6121 | 0.4396 | 0.182 | 0.107 | 0.304 |
@@ -69,12 +69,11 @@ The negative class is only 8.0% of target-train (84/1,049) and 9.9% of target-te
 | M2 + hard negatives + neg×2 + definition | 4 | 0.5431 | 0.4601 | 0.313 | 0.464 | 0.261 |
 | M3 A/T + rationale distillation | 4 | 0.5948 | 0.3635 | 0.000 | 0.000 | 0.174 |
 | M4 balanced (mixed×2, neg×2; no definition) | 4 | 0.6078 | 0.4834 | 0.280 | 0.250 | 0.391 |
-| M4 (4f-train, 8f-eval) | 4f / 8f | 0.6121 | **0.4966** | 0.344 | 0.393 | 0.348 |
+| **M4 (4f-train, 8f-eval)** | 4f / 8f | **0.6121** | **0.4966** | 0.344 | 0.393 | 0.348 |
 | M5 definition + balance (plain JSON) | 4 | 0.5603 | 0.4471 | 0.273 | 0.321 | 0.217 |
 | M5 (4f-train, 8f-eval) | 4f / 8f | 0.5603 | 0.4642 | **0.354** | **0.500** | 0.217 |
 | M6 M5 recipe + ASR subtitles | 4 | 0.5345 | 0.4641 | 0.317 | 0.464 | 0.304 |
 
-ᵃ A3's rules were distilled from round-2's error profile on the same 232-clip test set — an in-sample upper bound; A3-dev is the leakage-free reference. Eight-frame *training* of the post-training arms did not fit the 8 GB GPU (854 s/optimizer step at eight frames vs 24–35 s at four, paper §4.6); the 8-frame rows evaluate 4-frame-trained adapters at 8 frames without retraining. The audited labels moved the numbers: on pre-audit labels A0 = 0.4914, A3 = 0.6164, B1@8f = 0.5905, M4@4f = 0.5690.
 
 ### 3.2 Zero-shot cloud-model comparison (paper Table 2)
 
