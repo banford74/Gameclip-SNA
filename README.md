@@ -61,7 +61,6 @@ The negative class is only 8.0% of target-train (84/1,049) and 9.9% of target-te
 | A1 + schema | 8 | 0.5431 | 0.4474 | 0.415 | 0.786 | 0.478 |
 | A2 + three-shot | 8 | 0.5819 | 0.4911 | 0.468 | 0.643 | 0.609 |
 | A3 + error-driven rules | 8 | **0.6681**ᵃ | **0.5423**ᵃ | 0.364 | 0.286 | 0.609 |
-| A3-dev (clean 232-clip dev holdout) | 8 | 0.5733 | 0.4557 | — | — | — |
 | B0 untuned Qwen3-VL-4B | 8 | 0.4353 | 0.3125 | 0.167 | 0.143 | 0.522 |
 | **B1 QLoRA SFT (ours)** | 8 | **0.6336** | 0.4191 | 0.059 | 0.036 | 0.261 |
 | B1 SFT | 4 | 0.6121 | 0.4396 | 0.182 | 0.107 | 0.304 |
