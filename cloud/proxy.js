@@ -1,15 +1,17 @@
 /**
  * 点映厅 Preview Room — 云端推理代理（Cloudflare Worker）
  * 部署：复制本文件到 CF Workers 控制台（或 wrangler deploy），设置环境变量：
- *   UPSTREAM_BASE   https://opencode.ai/inference/go/openai/v1   （OpenCode Go 网关）
+ *   UPSTREAM_BASE   https://api.deepseek.com/v1   （DeepSeek 官方 API；默认值）
  *   UPSTREAM_KEY    <你的 key，只放服务端>
- *   UPSTREAM_MODEL  deepseek-v4.1-flash
+ *   UPSTREAM_MODEL  deepseek-flash                （默认值）
  *   ALLOW_ORIGIN    https://banford74.github.io
- *   （可选）OPENCODE_SESSION  固定会话 id；不设则每个 Worker 实例自动生成一个
+ *   （可选）OPENCODE_SESSION  仅当上游仍是 OpenCode Go 网关时用；DeepSeek 直连不需要
  *
- * 2026-12-07 切换上游到 OpenCode Go：Go 端点必须带 x-opencode-session 头，否则返回
- * 502 "Request is missing x-opencode-session and cannot be routed efficiently"。本文件
- * 在 callUpstream() 里自动带上该头（本机直连 api.deepseek.com 时会忽略它）。
+ * 2026-12-17 上游改用 DeepSeek 官方 API（OpenCode Go 额度用完）：
+ *   - 默认 base/model 已改为 https://api.deepseek.com/v1 与 deepseek-flash；
+ *   - 只有 base 含 "opencode" 时才附加 x-opencode-session 头（DeepSeek 直连不需要）；
+ *   - 旧部署若仍在 Cloudflare Variables 里留着 UPSTREAM_BASE/UPSTREAM_MODEL 的
+ *     opencode 值，请改成上面的 DeepSeek 值或直接删除这两项（走默认值）。
  * 前端调用：POST {BASE}/api/predict  body: { frames: [dataURL...], meta: {game, desc, duration} }
  *
  * 2026-12-06 修复：8 帧时模型推理（reasoning_tokens）会耗尽 max_tokens，导致 content 为空、
@@ -113,9 +115,12 @@ function sessionId(env) {
   return _sessionCache;
 }
 
+var DEFAULT_BASE = "https://api.deepseek.com/v1";
+var DEFAULT_MODEL = "deepseek-flash";
+
 async function callUpstream(base, env, content, maxTokens) {
   var payload = {
-    model: env.UPSTREAM_MODEL || "deepseek-v4.1-flash",
+    model: (env && env.UPSTREAM_MODEL) || DEFAULT_MODEL,
     messages: [
       { role: "system", content: SYSTEM_PROMPT },
       { role: "user", content: content }
@@ -123,13 +128,14 @@ async function callUpstream(base, env, content, maxTokens) {
     max_tokens: maxTokens,
     temperature: 0.2
   };
+  var headers = {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " + ((env && env.UPSTREAM_KEY) || "")
+  };
+  if (base.indexOf("opencode") >= 0) headers["x-opencode-session"] = sessionId(env);
   var res = await fetch(base + "/chat/completions", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + env.UPSTREAM_KEY,
-      "x-opencode-session": sessionId(env)
-    },
+    headers: headers,
     body: JSON.stringify(payload)
   });
   var data = null;
@@ -173,7 +179,7 @@ export default {
     if (total > 2200000) return json({ ok: false, error: "payload too large" }, 413, origin);
     content.unshift({ type: "text", text: USER_TEMPLATE((body && body.meta) || {}, frames.length) });
 
-    var base = (env.UPSTREAM_BASE || "https://opencode.ai/inference/go/openai/v1").replace(/\/$/, "");
+    var base = (env.UPSTREAM_BASE || DEFAULT_BASE).replace(/\/$/, "");
     var lastErr = null;
     for (var attempt = 0; attempt < 2; attempt++) {
       var r;

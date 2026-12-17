@@ -1,8 +1,7 @@
 // 点映厅 Preview Room — 本地测试代理（Node，等价于 cloud/proxy.js 的新逻辑）
-// 用法：$env:UPSTREAM_KEY="..."; $env:UPSTREAM_MODEL="deepseek-v4.1-flash"; node cloud/proxy_server.js  (默认 8766 端口)
-// 环境变量：UPSTREAM_BASE(默认 https://opencode.ai/inference/go/openai/v1) / UPSTREAM_KEY / UPSTREAM_MODEL(默认 deepseek-v4.1-flash) / OPENCODE_SESSION / PORT
-// 本机访问 opencode.ai 若需代理，可把 UPSTREAM_BASE 指向本地转发（见 _probe/relay_upstream.py）。
-// OpenCode Go 网关要求 x-opencode-session 头，否则上游返回 502 MissingSessionID；这里自动带上。
+// 用法：$env:UPSTREAM_KEY="<DeepSeek key>"; node cloud/proxy_server.js  (默认 8766 端口)
+// 环境变量：UPSTREAM_BASE(默认 https://api.deepseek.com/v1) / UPSTREAM_KEY / UPSTREAM_MODEL(默认 deepseek-flash) / PORT
+// 2026-12-17 上游默认改为 DeepSeek 官方 API（原 OpenCode Go 额度已用完）；仅当 base 含 "opencode" 时才带 x-opencode-session 头。
 const http = require("http");
 
 const SYSTEM_PROMPT = "你是短视频情绪分析 Agent。用户会给你一条手机游戏短视频的关键帧（按时间顺序）以及元信息。你要判断：这条视频发出去后，观众看完的第一反应是什么。只输出一个 JSON 对象，不要输出任何解释或 Markdown。";
@@ -63,13 +62,18 @@ function send(res, status, obj) {
 
 const SESSION = process.env.OPENCODE_SESSION || ("gameclip-local-" + require("crypto").randomUUID());
 
+const DEFAULT_BASE = "https://api.deepseek.com/v1";
+const DEFAULT_MODEL = "deepseek-flash";
+
 async function callUpstream(base, content, maxTokens) {
-  const payload = { model: process.env.UPSTREAM_MODEL || "deepseek-v4.1-flash",
+  const payload = { model: process.env.UPSTREAM_MODEL || DEFAULT_MODEL,
     messages: [{ role: "system", content: SYSTEM_PROMPT }, { role: "user", content }],
     max_tokens: maxTokens, temperature: 0.2 };
+  const headers = { "Content-Type": "application/json",
+    "Authorization": "Bearer " + (process.env.UPSTREAM_KEY || "") };
+  if (base.indexOf("opencode") >= 0) headers["x-opencode-session"] = process.env.OPENCODE_SESSION || SESSION;
   const r = await fetch(base + "/chat/completions", { method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + process.env.UPSTREAM_KEY,
-      "x-opencode-session": process.env.OPENCODE_SESSION || SESSION },
+    headers: headers,
     body: JSON.stringify(payload) });
   const data = await r.json().catch(() => null);
   return { res: r, data, payload };
@@ -94,7 +98,7 @@ const server = http.createServer((req, res) => {
       content.push({ type: "image_url", image_url: { url: f } });
     }
     if (total > 2200000) { send(res, 413, { ok: false, error: "payload too large" }); return; }
-    const base = (process.env.UPSTREAM_BASE || "https://opencode.ai/inference/go/openai/v1").replace(/\/$/, "");
+    const base = (process.env.UPSTREAM_BASE || DEFAULT_BASE).replace(/\/$/, "");
     let lastErr = null;
     for (let attempt = 0; attempt < 2; attempt++) {
       let r;
