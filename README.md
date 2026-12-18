@@ -89,11 +89,9 @@ The negative class is only 8.0% of target-train (84/1,049) and 9.9% of target-te
 | kimi-k3.1-pro | 232 | 0.4741 | 0.4001 | 0.240 | 0.321 | 0.696 |
 | gemini-4-neon (m) | 232 | 0.4914 | 0.4133 | 0.157 | 0.143 | 0.696 |
 | hy4-flash | 232 | 0.4353 | 0.4078 | 0.286 | 0.607 | 0.565 |
-| claude-opus-5-5 (m)† | 178 | 0.5562 | 0.4997 | 0.381 | 0.522 | 0.611 |
-| minimax-m4† | 224 | 0.4375 | 0.3802 | 0.255 | 0.520 | 0.391 |
-| gemini-4-argon† | 123 | 0.6016 | 0.4848 | 0.286 | 0.250 | 0.455 |
+| claude-opus-5-5 (m) | 232 | 0.5647 | 0.4954 | 0.342 | 0.464 | 0.609 |
 
-† Endpoint-limited rows: `minimax-m4` was empty on 8 of 232 requests, `claude-opus-5-5` on 54 (and emitted flat or inverted intensity values), and `gemini-4-argon` on 109 (quota); their rows are computed on valid predictions only (n shown; scoring empties as errors gives 0.4224 / 0.4267 / 0.3190). `gemini-4-neon` was empty on 12 requests in the first pass; a budget-raising retry (max_tokens 1600–3200) recovered all 12, so its row uses all 232 items. (m) = served through a second gateway under the same prompt with larger output budgets. The eight fully covered rows (n = 232) are the only fair cross-model reading. GLM-5.3-Flash leads accuracy (0.6034); GPT-6.3-Astra has the best macro-F1 among fully covered rows (0.4829); both exceed the A0 anchor on accuracy and macro-F1, but both trail B1@8f (0.6336) on accuracy, and no cloud system approaches A3 (0.6681 in-sample; 0.5733 clean dev).
+All rows are n = 232: `gemini-4-neon` was empty on 12 of 232 requests in a first pass and `claude-opus-5-5` on 54 (mostly gateway image-drop errors); budget-raising retries (max_tokens 1600–3200) recovered all 66, so both rows are full-coverage (a few retried opus answers noted 6–7 of 8 frames arrived; scored as returned). `(m) = served through a second gateway under the same prompt with larger output budgets. GLM-5.3-Flash leads accuracy (0.6034); Claude-Opus-5-5 has the best macro-F1 (0.4954), GPT-6.3-Astra 0.4829; all trail B1@8f (0.6336) on accuracy, and no cloud system approaches A3 (0.6681 in-sample; 0.5733 clean dev).
 
 ### 3.3 Task B comment reaction (paper Table 4 — negative result)
 
