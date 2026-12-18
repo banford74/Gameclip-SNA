@@ -60,7 +60,8 @@ The negative class is only 8.0% of target-train (84/1,049) and 9.9% of target-te
 | A0 zero-shot prompt | 8 | 0.5345 | 0.4627 | 0.273 | 0.321 | 0.609 |
 | A1 + schema | 8 | 0.5431 | 0.4474 | 0.415 | 0.786 | 0.478 |
 | A2 + three-shot | 8 | 0.5819 | 0.4911 | 0.468 | 0.643 | 0.609 |
-| **A3 + error-driven rules** | 8 | **0.6681** | **0.5423** | 0.364 | 0.286 | 0.609 |
+| A3 + error-driven rules | 8 | **0.6681**ᵃ | **0.5423**ᵃ | 0.364 | 0.286 | 0.609 |
+| A3-dev (clean 232-clip dev holdout) | 8 | 0.5733 | 0.4557 | — | — | — |
 | B0 untuned Qwen3-VL-4B | 8 | 0.4353 | 0.3125 | 0.167 | 0.143 | 0.522 |
 | **B1 QLoRA SFT (ours)** | 8 | **0.6336** | 0.4191 | 0.059 | 0.036 | 0.261 |
 | B1 SFT | 4 | 0.6121 | 0.4396 | 0.182 | 0.107 | 0.304 |
@@ -69,11 +70,12 @@ The negative class is only 8.0% of target-train (84/1,049) and 9.9% of target-te
 | M2 + hard negatives + neg×2 + definition | 4 | 0.5431 | 0.4601 | 0.313 | 0.464 | 0.261 |
 | M3 A/T + rationale distillation | 4 | 0.5948 | 0.3635 | 0.000 | 0.000 | 0.174 |
 | M4 balanced (mixed×2, neg×2; no definition) | 4 | 0.6078 | 0.4834 | 0.280 | 0.250 | 0.391 |
-| **M4 (4f-train, 8f-eval)** | 4f / 8f | **0.6121** | **0.4966** | 0.344 | 0.393 | 0.348 |
+| M4 (4f-train, 8f-eval) | 4f / 8f | 0.6121 | **0.4966** | 0.344 | 0.393 | 0.348 |
 | M5 definition + balance (plain JSON) | 4 | 0.5603 | 0.4471 | 0.273 | 0.321 | 0.217 |
 | M5 (4f-train, 8f-eval) | 4f / 8f | 0.5603 | 0.4642 | **0.354** | **0.500** | 0.217 |
 | M6 M5 recipe + ASR subtitles | 4 | 0.5345 | 0.4641 | 0.317 | 0.464 | 0.304 |
 
+ᵃ A3's rules were distilled from round-2's error profile on the same 232-clip test set — an in-sample upper bound; A3-dev is the leakage-free reference. Eight-frame *training* of the post-training arms did not fit the 8 GB GPU (854 s/optimizer step at eight frames vs 24–35 s at four, paper §4.6); the 8-frame rows evaluate 4-frame-trained adapters at 8 frames without retraining. The audited labels moved the numbers: on pre-audit labels A0 = 0.4914, A3 = 0.6164, B1@8f = 0.5905, M4@4f = 0.5690.
 
 ### 3.2 Zero-shot cloud-model comparison (paper Table 2)
 
@@ -82,14 +84,16 @@ The negative class is only 8.0% of target-train (84/1,049) and 9.9% of target-te
 | deepseek-v4.1-flash (A0 anchor) | 232 | 0.5345 | 0.4627 | 0.273 | 0.321 | 0.609 |
 | glm-5.3-flash | 232 | 0.6034 | 0.4673 | 0.383 | 0.321 | 0.478 |
 | gpt-6.2-sol (m) | 232 | 0.4914 | 0.4291 | 0.267 | 0.429 | 0.478 |
+| gpt-6.3-astra (m) | 232 | 0.5603 | 0.4829 | 0.277 | 0.321 | 0.565 |
 | gpt-6-luna | 232 | 0.4784 | 0.3898 | 0.229 | 0.286 | 0.391 |
 | kimi-k3.1-pro | 232 | 0.4741 | 0.4001 | 0.240 | 0.321 | 0.696 |
-| gemini-4-neon (m)† | 220 | 0.4818 | 0.4088 | 0.163 | 0.154 | 0.727 |
+| gemini-4-neon (m) | 232 | 0.4914 | 0.4133 | 0.157 | 0.143 | 0.696 |
 | hy4-flash | 232 | 0.4353 | 0.4078 | 0.286 | 0.607 | 0.565 |
 | claude-opus-5-5 (m)† | 178 | 0.5562 | 0.4997 | 0.381 | 0.522 | 0.611 |
 | minimax-m4† | 224 | 0.4375 | 0.3802 | 0.255 | 0.520 | 0.391 |
+| gemini-4-argon† | 123 | 0.6016 | 0.4848 | 0.286 | 0.250 | 0.455 |
 
-† Endpoint-limited rows: `gemini-4-neon` returned empty content on 12 of 232 requests, `minimax-m4` on 8, `claude-opus-5-5` on 54; their rows are computed on valid predictions only (n shown; scoring empties as errors gives 0.4569 / 0.4224 / 0.4267). (m) = served through a second gateway under the same prompt with larger output budgets. The six fully covered rows (n = 232) are the only fair cross-model reading. Only GLM-5.3-Flash exceeds the A0 anchor, and no cloud system approaches A3 (0.6681 in-sample; 0.5733 clean dev).
+† Endpoint-limited rows: `minimax-m4` was empty on 8 of 232 requests, `claude-opus-5-5` on 54 (and emitted flat or inverted intensity values), and `gemini-4-argon` on 109 (quota); their rows are computed on valid predictions only (n shown; scoring empties as errors gives 0.4224 / 0.4267 / 0.3190). `gemini-4-neon` was empty on 12 requests in the first pass; a budget-raising retry (max_tokens 1600–3200) recovered all 12, so its row uses all 232 items. (m) = served through a second gateway under the same prompt with larger output budgets. The eight fully covered rows (n = 232) are the only fair cross-model reading. GLM-5.3-Flash leads accuracy (0.6034); GPT-6.3-Astra has the best macro-F1 among fully covered rows (0.4829); both exceed the A0 anchor on accuracy and macro-F1, but both trail B1@8f (0.6336) on accuracy, and no cloud system approaches A3 (0.6681 in-sample; 0.5733 clean dev).
 
 ### 3.3 Task B comment reaction (paper Table 4 — negative result)
 
@@ -112,12 +116,13 @@ One structure-aware recipe, four directions: (i) **balance** (M1 → M2 → M4) 
 | B1 (4f, plain SFT) | 300 | 0.5233 | 0.4100 | 0.069 |
 | M4 (4f, balanced) | 300 | 0.5567 | 0.4614 | 0.248 |
 | M4 (4f-train → 8f-eval) | 300 | **0.5767** | **0.4744** | 0.344 |
+| B1 (8f, plain SFT) | 300 | 0.5300 | 0.4146 | 0.081 |
 | deepseek-v4.1-flash A0 zero-shot (8f, cloud) | 299 | 0.4849 | 0.4587 | 0.448 |
 | deepseek-v4.1-flash A1 + schema (8f) | 300 | 0.6467 | 0.5234 | 0.608 |
 | deepseek-v4.1-flash A2 + 3-shot (8f) | 300 | **0.6500** | **0.6001** | 0.554 |
 | deepseek-v4.1-flash A3 + rules (8f) | 300 | 0.5867 | 0.5371 | 0.195 |
 
-The long-tail set is the 920-clip remainder of the crawl pool (same eight titles; not out-of-distribution in the domain sense, never audited). The 300-clip subset is stratified by legacy clip-level label (145 positive / 111 mixed / 27 neutral / 17 negative), seed 20261217; only stance is scored (no trace / mixed_type / intensity target). The ordering survives: M4 > B1 on every metric and 8-frame transfer adds again; the prompt ladder transfers too (A0 → A2 +16.5 accuracy), while A3's rules trade mixed recall for precision on legacy labels that still over-call mixed (paper §5.2–5.4). B1 8-frame local row pending.
+The long-tail set is the 920-clip remainder of the crawl pool (same eight titles; not out-of-distribution in the domain sense, never audited). The 300-clip subset is stratified by legacy clip-level label (145 positive / 111 mixed / 27 neutral / 17 negative), seed 20261217; only stance is scored (no trace / mixed_type / intensity target). The ordering survives: M4 > B1 on every metric and 8-frame transfer adds again; the prompt ladder transfers too (A0 → A2 +16.5 accuracy), while A3's rules trade mixed recall for precision on legacy labels that still over-call mixed (paper §5.2–5.4). Cloud ladder: A2 (3-shot) is the best cloud rung (0.6500 / 0.6001); A3's rules trade mixed recall for negative recall on legacy labels.
 
 ### 3.6 Annotation reliability (paper §3.3, Table 6)
 
